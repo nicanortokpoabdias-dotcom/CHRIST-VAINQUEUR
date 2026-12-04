@@ -1,16 +1,22 @@
-name: Déployer la console admin (GitHub Pages)
+name: Déployer le site (téléchargement + console admin)
 
-# La console (admin/console.html) doit tourner comme un vrai site web pour
-# pouvoir parler à Firebase (Auth/Firestore/Storage) ; publiée comme un lien
-# "Artifact" Claude, elle est isolée du reste d'internet et ne peut jamais
-# s'y connecter ("auth/network-request-failed"). GitHub Pages lui donne un
-# accès internet normal, gratuitement, et se redéploie seul à chaque push.
+# Deux pages publiées sur GitHub Pages, gratuitement, mises à jour seules à
+# chaque push :
+#  - / (racine)  : download/index.html — page publique de téléchargement de
+#    l'APK (celle à mettre sur une affiche, des réseaux sociaux, etc.).
+#  - /admin/     : admin/console.html — console de secours. Doit tourner
+#    comme un vrai site pour pouvoir parler à Firebase (Auth/Firestore/
+#    Storage) ; publiée comme un lien "Artifact" Claude, elle est isolée du
+#    reste d'internet et ne peut jamais s'y connecter
+#    ("auth/network-request-failed").
 
 on:
   push:
     branches: [claude/mobile-app-prayer-center-news-prux4y]
     paths:
       - "admin/**"
+      - "download/**"
+      - "app/assets/icon/icon.png"
       - ".github/workflows/deploy-console.yml"
   workflow_dispatch: {}
 
@@ -32,11 +38,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Préparer le site (admin/console.html -> index.html)
+      - name: Préparer le site (page de téléchargement + console admin)
         run: |
-          mkdir -p site
-          cp admin/console.html site/index.html
-          cp admin/verses_364.json site/verses_364.json
+          mkdir -p site/admin
+          cp download/index.html site/index.html
+          cp app/assets/icon/icon.png site/logo.png
+          cp admin/console.html site/admin/index.html
+          cp admin/verses_364.json site/admin/verses_364.json
 
       - uses: actions/configure-pages@v5
 

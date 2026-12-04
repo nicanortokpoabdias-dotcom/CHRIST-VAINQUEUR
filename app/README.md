@@ -21,9 +21,21 @@ du jour) se publie **directement depuis l'application**, sur le téléphone :
    [Configurer l'administration](#configurer-ladministration).
 
 Une console web de secours existe aussi (même contenu, utile depuis un
-ordinateur) : 👉 **https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/**
+ordinateur) : 👉 **https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/admin/**
 — voir [Configurer l'administration](#configurer-ladministration) pour
 l'activer, optionnel.
+
+## Page de téléchargement (pour le public)
+
+Pour partager l'application (affiche, réseaux sociaux, QR code...), utilisez
+cette adresse — c'est la page à donner au public, jamais un lien
+`claude.ai` :
+
+👉 **https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/**
+
+Elle explique comment installer l'app et génère elle-même son propre QR
+code. Comme la console admin, elle nécessite l'activation de GitHub Pages
+une seule fois (voir [Configurer l'administration](#configurer-ladministration)).
 
 ## Fonctionnalités
 
@@ -182,15 +194,18 @@ logo) décrit plus haut, entrez le code administrateur, et publiez.
 > confiance qui gèrent le contenu du centre.
 
 <details>
-<summary>Console web de secours (optionnelle, depuis un ordinateur)</summary>
+<summary>Activer la page de téléchargement et la console web de secours (une fois)</summary>
 
-La console (`admin/console.html`) est aussi publiée automatiquement comme un
-vrai site (GitHub Pages) à chaque mise à jour. Pour l'activer (une fois) :
+La page de téléchargement (`download/index.html`) et la console de secours
+(`admin/console.html`) sont publiées automatiquement comme de vrais sites
+(GitHub Pages) à chaque mise à jour. Pour les activer (une fois, active les
+deux en même temps) :
 
 1. Sur GitHub, dépôt `CHRIST-VAINQUEUR` → **Settings** → **Pages** (menu de
    gauche) → sous *Build and deployment*, choisissez **Source : GitHub
-   Actions**. Chaque mise à jour de la console se republie seule ensuite, à
-   l'adresse https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/
+   Actions**. Chaque mise à jour se republie seule ensuite, aux adresses :
+   - Téléchargement (publique) : https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/
+   - Console admin (de secours) : https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/admin/
 2. **(Recommandé) Enregistrer une application Web** : *Paramètres du projet*
    → *Ajouter une application* → icône **</>** → donnez-lui un nom (ex.
    "Console admin") → copiez l'objet `firebaseConfig` affiché et remplacez
