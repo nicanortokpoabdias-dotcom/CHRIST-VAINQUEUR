@@ -243,7 +243,7 @@
     </div>
 
     <div class="share-card reveal">
-      <div id="qrcode"></div>
+      <div id="qrcode"><img src="qr.png" alt="Code QR de cette page de téléchargement" width="160" height="160"></div>
       <div>
         <h3>Partagez cette page</h3>
         <p>Faites scanner ce code à quelqu'un pour qu'il retrouve directement cette page de téléchargement sur son téléphone.</p>
@@ -265,18 +265,9 @@
   </main>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   (function(){
     "use strict";
-    try{
-      new QRCode(document.getElementById("qrcode"), {
-        text: location.href.split('#')[0].split('?')[0],
-        width: 160, height: 160, colorDark: "#16215C", colorLight: "#ffffff"
-      });
-    }catch(e){
-      document.getElementById('qrcode').style.display = 'none';
-    }
 
     var toggle = document.getElementById('toggle-old');
     var panel = document.getElementById('old-link');
