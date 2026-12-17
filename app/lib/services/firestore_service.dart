@@ -92,9 +92,12 @@ class FirestoreService {
     StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? overrideSub;
     Timer? midnightTimer;
     DailyVerse? adminVerse;
+    // Vrai dès que l'écoute est arrêtée : empêche les tâches encore en attente
+    // (chargement de la banque, attente de Firebase, minuit) de repartir.
+    var cancelled = false;
 
     void emit() {
-      if (controller.isClosed) return;
+      if (controller.isClosed || cancelled) return;
       controller.add(adminVerse ?? VerseService.instance.verseFor(DateTime.now()));
     }
 
@@ -102,7 +105,7 @@ class FirestoreService {
       await overrideSub?.cancel();
       overrideSub = null;
       await _waitForFirebase();
-      if (controller.isClosed) return;
+      if (controller.isClosed || cancelled) return;
       final now = DateTime.now();
       final startOfDay = DateTime(now.year, now.month, now.day);
       final endOfDay = startOfDay.add(const Duration(days: 1));
@@ -128,6 +131,7 @@ class FirestoreService {
       final now = DateTime.now();
       final nextMidnight = DateTime(now.year, now.month, now.day + 1, 0, 0, 5);
       midnightTimer = Timer(nextMidnight.difference(now), () {
+        if (cancelled) return;
         adminVerse = null;
         emit();
         listenForOverride();
@@ -140,11 +144,13 @@ class FirestoreService {
         await VerseService.instance.ensureLoaded().catchError((Object error) {
           debugPrint('Banque de versets indisponible: $error');
         });
+        if (cancelled) return;
         emit();
         scheduleMidnight();
         await listenForOverride();
       },
       onCancel: () async {
+        cancelled = true;
         midnightTimer?.cancel();
         await overrideSub?.cancel();
       },
