@@ -38,7 +38,9 @@ class NotificationService {
 
     await _localNotifications.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // Glyphe blanc uni (res/drawable-*/ic_notification.png) : Android ne
+        // garde que la silhouette de l'icône dans la barre d'état.
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
       ),
     );
 
