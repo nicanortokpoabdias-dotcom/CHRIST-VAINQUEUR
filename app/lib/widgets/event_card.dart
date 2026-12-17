@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/prayer_event.dart';
 import '../screens/poster_viewer_screen.dart';
 import '../theme/app_theme.dart';
+import 'pressable_scale.dart';
 
 class EventCard extends StatelessWidget {
   const EventCard({super.key, required this.event});
@@ -15,40 +16,45 @@ class EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasPoster = event.posterUrl != null;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
-        ],
-      ),
-      child: InkWell(
-        onTap: hasPoster
-            ? () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => PosterViewerScreen(
-                      imageUrl: event.posterUrl!,
-                      title: event.title,
-                    ),
+    return PressableScale(
+      scale: 0.98,
+      onTap: hasPoster
+          ? () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PosterViewerScreen(
+                    imageUrl: event.posterUrl!,
+                    title: event.title,
+                    heroTag: 'poster-${event.id}',
                   ),
-                )
-            : null,
+                ),
+              )
+          : null,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (hasPoster)
               AspectRatio(
                 aspectRatio: 16 / 10,
-                child: CachedNetworkImage(
-                  imageUrl: event.posterUrl!,
-                  fit: BoxFit.cover,
-                  placeholder: (_, _) => Container(color: AppColors.placeholder),
-                  errorWidget: (_, _, _) => Container(
-                    color: AppColors.placeholder,
-                    child: const Icon(Icons.image_not_supported_outlined),
+                child: Hero(
+                  tag: 'poster-${event.id}',
+                  child: CachedNetworkImage(
+                    imageUrl: event.posterUrl!,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => Container(color: AppColors.placeholder),
+                    errorWidget: (_, _, _) => Container(
+                      color: AppColors.placeholder,
+                      child: const Icon(Icons.image_not_supported_outlined),
+                    ),
                   ),
                 ),
               ),

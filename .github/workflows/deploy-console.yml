@@ -16,7 +16,6 @@ on:
     paths:
       - "admin/**"
       - "download/**"
-      - "app/assets/icon/icon.png"
       - ".github/workflows/deploy-console.yml"
   workflow_dispatch: {}
 
@@ -41,8 +40,7 @@ jobs:
       - name: Préparer le site (page de téléchargement + console admin)
         run: |
           mkdir -p site/admin
-          cp download/index.html site/index.html
-          cp app/assets/icon/icon.png site/logo.png
+          cp -r download/. site/
           cp admin/console.html site/admin/index.html
           cp admin/verses_364.json site/admin/verses_364.json
 

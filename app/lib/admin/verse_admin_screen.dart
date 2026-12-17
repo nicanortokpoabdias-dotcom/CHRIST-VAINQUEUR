@@ -107,7 +107,9 @@ class _VerseAdminScreenState extends State<VerseAdminScreen> {
                     Text(_editingId != null ? 'Modifier le verset' : 'Publier le verset du jour',
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 4),
-                    Text('Le plus récent (date passée ou aujourd\'hui) est affiché en tête de l\'accueil.',
+                    Text('Le verset du jour change tout seul chaque jour (banque intégrée à l\'application). '
+                        'Publiez ici uniquement pour imposer un verset précis à une date donnée : '
+                        'il remplace alors le verset automatique ce jour-là.',
                         style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 12),
                     AdminTextField(controller: _reference, label: 'Référence (ex. Philippiens 4:13)'),

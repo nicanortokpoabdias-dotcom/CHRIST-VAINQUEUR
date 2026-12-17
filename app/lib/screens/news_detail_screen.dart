@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../models/news_article.dart';
 import '../theme/app_theme.dart';
+import '../widgets/fade_slide_in.dart';
 
 class NewsDetailScreen extends StatelessWidget {
   const NewsDetailScreen({super.key, required this.article});
@@ -22,15 +23,20 @@ class NewsDetailScreen extends StatelessWidget {
             foregroundColor: Colors.white,
             flexibleSpace: article.imageUrl != null
                 ? FlexibleSpaceBar(
-                    background: CachedNetworkImage(
-                      imageUrl: article.imageUrl!,
-                      fit: BoxFit.cover,
+                    background: Hero(
+                      tag: 'news-image-${article.id}',
+                      child: CachedNetworkImage(
+                        imageUrl: article.imageUrl!,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   )
                 : null,
           ),
           SliverToBoxAdapter(
-            child: Padding(
+            child: FadeSlideIn(
+              delay: const Duration(milliseconds: 180),
+              child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,6 +67,7 @@ class NewsDetailScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ],

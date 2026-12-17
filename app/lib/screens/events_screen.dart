@@ -4,19 +4,30 @@ import '../models/prayer_event.dart';
 import '../services/firestore_service.dart';
 import '../widgets/event_card.dart';
 import '../widgets/fade_slide_in.dart';
+import '../widgets/shimmer_box.dart';
 
-class EventsScreen extends StatelessWidget {
+class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
+
+  @override
+  State<EventsScreen> createState() => _EventsScreenState();
+}
+
+class _EventsScreenState extends State<EventsScreen> {
+  late final Stream<List<PrayerEvent>> _stream = FirestoreService.instance.watchUpcomingEvents();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Programme')),
       body: StreamBuilder<List<PrayerEvent>>(
-        stream: FirestoreService.instance.watchUpcomingEvents(),
+        stream: _stream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const SingleChildScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              child: SkeletonCardList(count: 3),
+            );
           }
           final events = snapshot.data ?? const [];
           if (events.isEmpty) {
@@ -39,6 +50,7 @@ class EventsScreen extends StatelessWidget {
             );
           }
           return ListView.builder(
+            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 100),
             itemCount: events.length,
             itemBuilder: (context, index) => FadeSlideIn(

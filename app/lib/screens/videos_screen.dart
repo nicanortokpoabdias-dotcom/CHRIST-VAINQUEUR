@@ -7,9 +7,18 @@ import '../models/video_item.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fade_slide_in.dart';
+import '../widgets/pressable_scale.dart';
+import '../widgets/shimmer_box.dart';
 
-class VideosScreen extends StatelessWidget {
+class VideosScreen extends StatefulWidget {
   const VideosScreen({super.key});
+
+  @override
+  State<VideosScreen> createState() => _VideosScreenState();
+}
+
+class _VideosScreenState extends State<VideosScreen> {
+  late final Stream<List<VideoItem>> _stream = FirestoreService.instance.watchVideos();
 
   Future<void> _open(VideoItem video) async {
     final uri = Uri.parse(video.youtubeUrl);
@@ -21,10 +30,13 @@ class VideosScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Vidéos')),
       body: StreamBuilder<List<VideoItem>>(
-        stream: FirestoreService.instance.watchVideos(),
+        stream: _stream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const SingleChildScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              child: SkeletonCardList(count: 3),
+            );
           }
           final videos = snapshot.data ?? const [];
           if (videos.isEmpty) {
@@ -40,6 +52,7 @@ class VideosScreen extends StatelessWidget {
             );
           }
           return ListView.builder(
+            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
             itemCount: videos.length,
             itemBuilder: (context, index) {
@@ -65,18 +78,19 @@ class _VideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final thumbnail = video.thumbnailUrl;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 14, offset: const Offset(0, 4)),
-        ],
-      ),
-      child: InkWell(
-        onTap: onTap,
+    return PressableScale(
+      scale: 0.98,
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 14, offset: const Offset(0, 4)),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

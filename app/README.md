@@ -45,12 +45,20 @@ une seule fois (voir [Configurer l'administration](#configurer-ladministration))
 - 🎧 **Prières & prédications** — séances de prière enregistrées (mp3),
   écoutables dans l'app (mini-lecteur persistant) et téléchargeables.
 - 🎬 **Vidéos** — liste des vidéos YouTube du centre.
-- ✝️ **Verset du jour** — bandeau avec verset et méditation en tête d'accueil.
-- 📺 **Réseaux sociaux** — boutons YouTube et TikTok sur l'accueil.
+- ✝️ **Verset du jour automatique** — le verset change tout seul chaque jour
+  de l'année, sans aucune intervention (banque de 373 versets Louis Segond
+  1910 embarquée dans l'app, `assets/data/verses.json`, qui fonctionne même
+  hors-ligne). Des versets spéciaux sont prévus pour le 1er janvier, le
+  24 et 25 décembre et le 31 décembre. L'administration (onglet *Verset*)
+  permet encore d'imposer un verset précis pour une date donnée.
+- 📺 **Réseaux sociaux** — boutons YouTube, TikTok et Facebook sur l'accueil.
 - 🔔 **Notifications push** — via Firebase Cloud Messaging, sur les topics
   `actualites` et `evenements`.
-- 🌗 **Thème clair/sombre automatique**, navigation flottante animée,
-  interface entièrement repensée (dégradés, animations d'entrée douces).
+- ✨ **Interface dynamique et moderne** — écran de démarrage animé, navigation
+  entre onglets par glissement ou appui avec transitions fluides, transitions
+  de pages et d'images partagées, effets d'appui, squelettes de chargement,
+  égaliseur animé pendant la lecture audio, dégradés qui ondulent.
+- 🌗 **Thème clair/sombre automatique**.
 
 L'application démarre normalement même sans configuration Firebase (contenu
 de repli), pour que l'APK soit installable et utilisable immédiatement. Les
@@ -135,7 +143,11 @@ ci-dessus pour activer les actualités en temps réel et les notifications.
 | `youtubeUrl`  | string    | Lien YouTube (classique, short ou youtu.be) |
 | `publishedAt` | timestamp | Date de publication                |
 
-### Collection `dailyVerse` (verset du jour)
+### Collection `dailyVerse` (verset du jour — facultatif)
+
+Le verset du jour est **automatique** (banque embarquée). Cette collection ne
+sert qu'à *imposer* un verset précis pour une date : si un document a sa
+`date` dans la journée en cours, il remplace le verset automatique ce jour-là.
 
 | Champ        | Type      | Description                |
 |--------------|-----------|------------------------------|

@@ -9,6 +9,7 @@ import 'firebase_options.dart';
 import 'screens/root_screen.dart';
 import 'services/notification_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/splash_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,7 +54,7 @@ class ChristVainqueurApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const RootScreen(),
+      home: const SplashGate(child: RootScreen()),
     );
   }
 }

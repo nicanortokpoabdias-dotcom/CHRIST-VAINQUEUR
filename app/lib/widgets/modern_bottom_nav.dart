@@ -65,7 +65,7 @@ class ModernBottomNav extends StatelessWidget {
                   final selected = i == index;
                   final item = items[i];
                   final color = selected
-                      ? AppColors.primary
+                      ? (isDark ? AppColors.gold : AppColors.primary)
                       : (isDark ? Colors.white54 : Colors.grey[500]);
                   return Expanded(
                     child: InkWell(
@@ -76,7 +76,12 @@ class ModernBottomNav extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(selected ? item.activeIcon : item.icon, color: color, size: 22),
+                            AnimatedScale(
+                              scale: selected ? 1.18 : 1.0,
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutBack,
+                              child: Icon(selected ? item.activeIcon : item.icon, color: color, size: 22),
+                            ),
                             const SizedBox(height: 3),
                             AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 200),

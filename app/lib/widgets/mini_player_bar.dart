@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../models/audio_message.dart';
 import '../services/audio_player_service.dart';
 import '../theme/app_theme.dart';
+import 'equalizer_bars.dart';
+import 'pressable_scale.dart';
 
 /// Barre flottante persistante montrant la piste audio en cours, visible
 /// au-dessus de la navigation sur tous les onglets.
@@ -16,9 +19,30 @@ class MiniPlayerBar extends StatelessWidget {
       animation: service,
       builder: (context, _) {
         final current = service.current;
-        if (current == null) return const SizedBox.shrink();
 
-        return Container(
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 380),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => SizeTransition(
+            sizeFactor: animation,
+            axisAlignment: 1.0,
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, 0.6), end: Offset.zero).animate(animation),
+              child: FadeTransition(opacity: animation, child: child),
+            ),
+          ),
+          child: current == null
+              ? const SizedBox.shrink(key: ValueKey('mini-player-hidden'))
+              : _buildBar(service, current),
+        );
+      },
+    );
+  }
+
+  Widget _buildBar(AudioPlayerService service, AudioMessage current) {
+    return Container(
+          key: const ValueKey('mini-player'),
           margin: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
@@ -38,7 +62,7 @@ class MiniPlayerBar extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
-                child: const Icon(Icons.graphic_eq_rounded, color: AppColors.gold, size: 18),
+                child: Center(child: EqualizerBars(playing: service.isPlaying, size: 18)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -70,8 +94,9 @@ class MiniPlayerBar extends StatelessWidget {
                 },
               ),
               const SizedBox(width: 8),
-              InkWell(
-                borderRadius: BorderRadius.circular(20),
+              PressableScale(
+                scale: 0.85,
+                haptic: true,
                 onTap: () => service.toggle(current),
                 child: Icon(
                   service.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -82,7 +107,5 @@ class MiniPlayerBar extends StatelessWidget {
             ],
           ),
         );
-      },
-    );
   }
 }

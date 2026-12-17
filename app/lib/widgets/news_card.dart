@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../models/news_article.dart';
 import '../theme/app_theme.dart';
+import 'pressable_scale.dart';
 
 class NewsCard extends StatelessWidget {
   const NewsCard({super.key, required this.article, required this.onTap});
@@ -13,31 +14,35 @@ class NewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
-        ],
-      ),
-      child: InkWell(
-        onTap: onTap,
+    return PressableScale(
+      onTap: onTap,
+      scale: 0.98,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (article.imageUrl != null)
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: CachedNetworkImage(
-                  imageUrl: article.imageUrl!,
-                  fit: BoxFit.cover,
-                  placeholder: (_, _) => Container(color: AppColors.placeholder),
-                  errorWidget: (_, _, _) => Container(
-                    color: AppColors.placeholder,
-                    child: const Icon(Icons.image_not_supported_outlined),
+                child: Hero(
+                  tag: 'news-image-${article.id}',
+                  child: CachedNetworkImage(
+                    imageUrl: article.imageUrl!,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => Container(color: AppColors.placeholder),
+                    errorWidget: (_, _, _) => Container(
+                      color: AppColors.placeholder,
+                      child: const Icon(Icons.image_not_supported_outlined),
+                    ),
                   ),
                 ),
               ),
