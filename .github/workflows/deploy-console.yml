@@ -1,9 +1,11 @@
-name: Déployer le site (téléchargement + console admin)
+name: Déployer le site (site web + console admin)
 
 # Deux pages publiées sur GitHub Pages, gratuitement, mises à jour seules à
 # chaque push :
-#  - / (racine)  : download/index.html — page publique de téléchargement de
-#    l'APK (celle à mettre sur une affiche, des réseaux sociaux, etc.).
+#  - / (racine)  : download/ — le site web du centre (accueil, actualités,
+#    programme, prières, vidéos, verset du jour, tous lus en direct dans la
+#    même base Firebase que l'application) avec le téléchargement de l'APK
+#    (le lien à mettre sur une affiche, des réseaux sociaux, etc.).
 #  - /admin/     : admin/console.html — console de secours. Doit tourner
 #    comme un vrai site pour pouvoir parler à Firebase (Auth/Firestore/
 #    Storage) ; publiée comme un lien "Artifact" Claude, elle est isolée du

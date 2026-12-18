@@ -33,9 +33,10 @@ cette adresse — c'est la page à donner au public, jamais un lien
 
 👉 **https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/**
 
-Elle explique comment installer l'app et génère elle-même son propre QR
-code. Comme la console admin, elle nécessite l'activation de GitHub Pages
-une seule fois (voir [Configurer l'administration](#configurer-ladministration)).
+C'est le site web du centre : il affiche en direct les mêmes publications que
+l'application (actualités, programme, prières audio, vidéos, verset du jour),
+propose le téléchargement de l'app et l'affiche officielle. Comme la console
+admin, il nécessite l'activation de GitHub Pages une seule fois (voir [Configurer l'administration](#configurer-ladministration)).
 
 ## Fonctionnalités
 
@@ -208,7 +209,7 @@ logo) décrit plus haut, entrez le code administrateur, et publiez.
 <details>
 <summary>Activer la page de téléchargement et la console web de secours (une fois)</summary>
 
-La page de téléchargement (`download/index.html`) et la console de secours
+Le site web (`download/index.html` et ses fichiers) et la console de secours
 (`admin/console.html`) sont publiées automatiquement comme de vrais sites
 (GitHub Pages) à chaque mise à jour. Pour les activer (une fois, active les
 deux en même temps) :
