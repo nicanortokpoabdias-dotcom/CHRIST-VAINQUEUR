@@ -828,6 +828,26 @@ html:has(.sv-dialog[open]){overflow:hidden}
 .hero-visual-duo .logo-disc{background:radial-gradient(circle,#fff 0,#fff 76%,#e6ecff 100%)}
 .hero-visual-duo .logo-disc img{width:97%;height:97%;filter:none}
 .hero-copy>#cv-hero-near{margin-top:26px}
+/* boutons « Retour » */
+.cv-map-top{flex-wrap:wrap;row-gap:6px}
+.cv-map-top #cv-map-back{background:#ffe3a3;color:#17306e;border-color:#ffe3a3;padding-left:11px}
+.cv-map-top #cv-map-back:hover{background:#fff0c7}
+.cv-map-top #cv-map-back[hidden]{display:none}
+.cv-level #cv-back{display:inline-flex;align-items:center;gap:6px;padding:7px 15px 7px 9px;border:1px solid #b9ccff;border-radius:999px;background:#eef3ff;color:#1a3fbd;font-size:.92rem;font-weight:750;line-height:1.2;min-height:38px;cursor:pointer}
+.cv-level #cv-back[hidden]{display:none}
+.cv-level #cv-back:before{content:"";width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m15 5-7 7 7 7' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m15 5-7 7 7 7' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.cv-level #cv-back:hover{background:#dde7ff}
+.pv-dialog{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#071238;color:#fff;overflow:hidden}
+.pv-dialog::backdrop{background:#030a26}
+.pv-dialog[open]{display:flex;flex-direction:column}
+.pv-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#0c1b52;border-bottom:1px solid #ffffff22}
+.pv-back,.pv-dl{display:inline-flex;align-items:center;gap:6px;min-height:44px;border-radius:999px;font:700 1rem/1 Inter,system-ui,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.pv-back{background:#ffe3a3;color:#17306e;padding:0 20px 0 12px}
+.pv-back:hover{background:#fff0c7}
+.pv-dl{background:#ffffff1f;color:#fff;padding:0 18px;font-size:.92rem}
+.pv-dl:hover{background:#ffffff33}
+.pv-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center;padding:14px}
+.pv-scroll img{display:block;margin:0 auto;width:min(100%,1000px);height:auto;border-radius:10px;box-shadow:0 20px 60px #0008}
 </style>
 </head>
 <body>
@@ -897,7 +917,7 @@ html:has(.sv-dialog[open]){overflow:hidden}
       </svg>
       <div id="cv-streets" aria-hidden="true"></div>
       <div class="cv-pins" id="cv-pins"></div>
-      <div class="cv-map-top"><button id="cv-home" type="button" title="Revenir à la carte du Bénin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z M9 3v15M15 6v15"/></svg><span>Bénin</span></button><span class="cv-map-name" id="cv-map-name"></span></div>
+      <div class="cv-map-top"><button id="cv-map-back" type="button" hidden aria-label="Retour à la vue précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Retour</span></button><button id="cv-home" type="button" title="Revenir à la carte du Bénin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z M9 3v15M15 6v15"/></svg><span>Bénin</span></button><span class="cv-map-name" id="cv-map-name"></span></div>
       <div class="cv-compass" aria-hidden="true">N<svg viewBox="0 0 26 32"><path d="M13 0 25 31 13 24 1 31Z" fill="#fff"/><path d="M13 0 13 24 25 31Z" fill="#80b7ff"/></svg></div>
       <div class="cv-attribution"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a></div>
     </div>
@@ -1083,9 +1103,9 @@ html:has(.sv-dialog[open]){overflow:hidden}
 <div class="app-visual" aria-hidden="true"><div class="app-halo"></div><div class="phone"><div class="phone-camera"></div><div class="phone-top"><img src="assets/logo.webp" alt=""><span>Christ Vainqueur<small>Centre de prière</small></span></div><div class="phone-verse"><small>✝ VERSET DU JOUR</small><div id="phone-verse">La Parole du jour</div><strong id="phone-reference"></strong></div><div class="phone-content"><b>Actualités</b><div><span>▤</span><div><strong>La vie du centre</strong><small>Actualités et annonces</small></div></div><div><span>♫</span><div><strong>Prières audio</strong><small>Écouter et méditer</small></div></div><div><span>▷</span><div><strong>Vidéos</strong><small>Messages et prédications</small></div></div></div><div class="phone-nav">⌂　▦　♫　▷</div></div></div>
 </div></section>
 <section class="wrap poster-section" id="affiche" aria-labelledby="poster-title">
-<figure class="poster-card"><a href="affiche.jpg?v=7" target="_blank" rel="noopener" aria-label="Voir l’affiche en grand"><img src="affiche.jpg?v=7" width="1400" height="1980" loading="lazy" alt="Affiche officielle : nouveau site et nouvelle application mobile du Centre de prière Christ Vainqueur, avec un code QR de téléchargement"></a></figure>
+<figure class="poster-card"><a href="affiche.jpg?v=8" target="_blank" rel="noopener" aria-label="Voir l’affiche en grand" data-poster-open><img src="affiche.jpg?v=8" width="1400" height="1980" loading="lazy" alt="Affiche officielle : nouveau site et nouvelle application mobile du Centre de prière Christ Vainqueur, avec un code QR de téléchargement"></a></figure>
 <div class="poster-copy"><p class="kicker">Faites-le savoir</p><h2 id="poster-title">L’affiche officielle.</h2><p class="section-intro">Téléchargez l’affiche (format A3) pour l’imprimer et l’afficher, et partagez le lien du site autour de vous.</p>
-<div class="poster-actions"><a class="button button-navy" href="Affiche_Christ_Vainqueur_A3.pdf?v=7" download="Affiche_Christ_Vainqueur_A3.pdf"><span aria-hidden="true">↓</span> Télécharger l’affiche (PDF A3)</a><a class="button button-ghost" href="affiche.jpg?v=7" target="_blank" rel="noopener">Voir en grand</a></div>
+<div class="poster-actions"><a class="button button-navy" href="Affiche_Christ_Vainqueur_A3.pdf?v=8" download="Affiche_Christ_Vainqueur_A3.pdf"><span aria-hidden="true">↓</span> Télécharger l’affiche (PDF A3)</a><a class="button button-ghost" href="affiche.jpg?v=8" target="_blank" rel="noopener" data-poster-open>Voir en grand</a></div>
 <div class="share-qr"><img src="qr.png" width="128" height="128" loading="lazy" alt="Code QR du lien christvainqueur.org"><div><strong>Partagez le site</strong><p>Scannez ce code avec l’appareil photo, ou copiez le lien :</p><div class="short-link"><code>christvainqueur.org</code><button type="button" class="verse-copy" id="copy-link">Copier</button></div></div></div>
 </div></section>
 <section class="wrap follow"><div><p class="kicker">Restons en communion</p><h2>Rejoignez-nous en ligne.</h2><p>Retrouvez le Centre de Prière Christ Vainqueur sur ses réseaux officiels.</p></div><div class="social-links"><a class="social" href="https://www.youtube.com/@christvainqueur3138" target="_blank" rel="noopener"><span class="social-icon yt">▶</span><span><b>YouTube</b><small>Vidéos</small></span></a><a class="social" href="https://tiktok.com/@christvainqueurofficiel1" target="_blank" rel="noopener"><span class="social-icon tt">♪</span><span><b>TikTok</b><small>Messages</small></span></a><a class="social" href="https://www.facebook.com/share/1LbA7XqV4W/" target="_blank" rel="noopener"><span class="social-icon fb">f</span><span><b>Facebook</b><small>Communauté</small></span></a></div></section>
@@ -1908,7 +1928,7 @@ function back(){
  state=historyStack.pop()||country;
  query.value=state.q||'';render();
 }
-$('home').onclick=home;$('back').onclick=back;$('clear').onclick=()=>{home();query.focus()};
+$('home').onclick=home;$('back').onclick=back;$('map-back').onclick=back;$('clear').onclick=()=>{home();query.focus()};
 document.querySelector('.cv-nav').addEventListener('click',()=>{
  document.getElementById('navigation').classList.remove('open');
  document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');
@@ -1941,7 +1961,7 @@ function render(){
  const {items,kind,title}=state;
  if(kind!=='near')message.textContent='';
  else message.textContent='Distances à vol d’oiseau, d’après les repères approximatifs. Appelez avant de partir.';
- $('clear').hidden=!query.value;$('back').hidden=kind==='root'||kind==='search';
+ $('clear').hidden=!query.value;$('back').hidden=kind==='root'||kind==='search';$('map-back').hidden=$('back').hidden;
  $('level').textContent=kind==='root'?towns.length+' commune'+(towns.length>1?'s':'')+' · '+totalText(items.length):kind==='search'?items.length+' résultat'+(items.length===1?'':'s'):kind==='place'?items[0].town.name:title+' · '+totalText(items.length);
  $('map-name').textContent=kind==='root'?'':kind==='place'?items[0].town.name:title;
  locationList.replaceChildren();locationList.scrollTop=0;
@@ -3172,5 +3192,28 @@ if('IntersectionObserver' in window){
 }
 })();
 
+</script>
+<dialog id="poster-view" class="pv-dialog" aria-label="Affiche officielle en grand">
+<div class="pv-bar"><button type="button" class="pv-back" id="pv-back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>Retour</button><a class="pv-dl" href="Affiche_Christ_Vainqueur_A3.pdf?v=8" download="Affiche_Christ_Vainqueur_A3.pdf">↓ Télécharger le PDF</a></div>
+<div class="pv-scroll"><img id="pv-img" width="1400" height="1980" alt="Affiche officielle : nouveau site et nouvelle application mobile du Centre de prière Christ Vainqueur, avec un code QR de téléchargement"></div>
+</dialog>
+<script>
+(()=>{
+const dlg=document.getElementById('poster-view'),img=document.getElementById('pv-img');
+if(!dlg||!dlg.showModal)return;
+const src=document.querySelector('[data-poster-open] img,.poster-card img');
+function open(){
+ if(!img.getAttribute('src')&&src)img.src=src.currentSrc||src.src;
+ dlg.showModal();dlg.querySelector('.pv-scroll').scrollTop=0;
+ try{history.pushState({cvPoster:1},'')}catch{}
+}
+for(const a of document.querySelectorAll('[data-poster-open]'))a.addEventListener('click',e=>{
+ if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;   // clic droit, ctrl/cmd + clic : comportement normal du navigateur
+ e.preventDefault();open();
+});
+document.getElementById('pv-back').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('close',()=>{if(history.state&&history.state.cvPoster){try{history.back()}catch{}}});   // le bouton « précédent » du téléphone ferme aussi l'affiche
+addEventListener('popstate',()=>{if(dlg.open)dlg.close()});
+})();
 </script>
 </body></html>
