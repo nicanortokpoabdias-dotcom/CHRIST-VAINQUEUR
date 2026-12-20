@@ -192,26 +192,56 @@ class FirestoreService {
   }
 
   /// Nombre de nouvelles demandes (pastille de l'onglet). Vaut 0 tant que la
-  /// boîte est verrouillée ; se rétablit seul après le déverrouillage.
-  Stream<int> watchNewRequestCount() async* {
-    await _waitForFirebase();
-    while (true) {
+  /// boîte est verrouillée ; se rétablit seul (nouvel essai toutes les 8 s)
+  /// après le déverrouillage. L'écoute Firestore est arrêtée dès que plus
+  /// personne n'observe ce flux.
+  Stream<int> watchNewRequestCount() {
+    late final StreamController<int> controller;
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? subscription;
+    Timer? retryTimer;
+    var cancelled = false;
+
+    Future<void> run() async {
+      if (cancelled) return;
+      void retryLater() {
+        if (!cancelled) retryTimer = Timer(const Duration(seconds: 8), run);
+      }
+
       try {
+        await _waitForFirebase();
         await _ensureSignedIn();
-        // `await for` (et non `yield*`) : une erreur du flux, par exemple le
-        // refus de lecture quand la boîte est verrouillée, est ainsi levée ici.
-        await for (final snap in FirebaseFirestore.instance
+        if (cancelled) return;
+        subscription = FirebaseFirestore.instance
             .collection('churchRequests')
             .where('statut', isEqualTo: ChurchRequest.statutNouvelle)
-            .snapshots()) {
-          yield snap.size;
-        }
+            .snapshots()
+            .listen(
+          (snap) => controller.add(snap.size),
+          onError: (Object error) {
+            debugPrint('Boîte de réception verrouillée ou indisponible: $error');
+            subscription?.cancel();
+            subscription = null;
+            controller.add(0);
+            retryLater();
+          },
+          cancelOnError: true,
+        );
       } catch (error) {
-        debugPrint('Boîte de réception verrouillée ou indisponible: $error');
+        debugPrint('Compteur de demandes indisponible: $error');
+        controller.add(0);
+        retryLater();
       }
-      yield 0;
-      await Future<void>.delayed(const Duration(seconds: 8));
     }
+
+    controller = StreamController<int>(
+      onListen: run,
+      onCancel: () async {
+        cancelled = true;
+        retryTimer?.cancel();
+        await subscription?.cancel();
+      },
+    );
+    return controller.stream;
   }
 
   /// Déverrouille la boîte sur cet appareil. Retourne false si le code est

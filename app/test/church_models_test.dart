@@ -95,6 +95,7 @@ Contact — marie@example.com''');
       expect(r.aide, '');
       expect(r.contactIsEmail, isTrue);
       expect(r.emailUri?.scheme, 'mailto');
+      expect(r.emailUri.toString(), startsWith('mailto:marie@example.com?subject=Votre%20demande'));
       expect(r.callUri, isNull);
       expect(r.proposition, 'Secteur souhaité · Capacité à déterminer');
     });
@@ -129,6 +130,11 @@ Contact — marie@example.com''');
       expect(_request(contact: '+229 01 97 12 34 56').phoneInternational, '+2290197123456');
       expect(_request(contact: '00229 0197123456').phoneInternational, '+2290197123456');
       expect(_request(contact: '+33 6 12 34 56 78').phoneInternational, '+33612345678');
+      // Format international sans le 01 (ancienne écriture) et sans le « + »
+      expect(_request(contact: '+229 97 12 34 56').phoneInternational, '+2290197123456');
+      expect(_request(contact: '00229 97123456').phoneInternational, '+2290197123456');
+      expect(_request(contact: '229 97 12 34 56').phoneInternational, '+2290197123456');
+      expect(_request(contact: '229 01 97 12 34 56').phoneInternational, '+2290197123456');
     });
 
     test('contact inutilisable', () {
