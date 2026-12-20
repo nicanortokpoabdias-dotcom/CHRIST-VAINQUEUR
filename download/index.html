@@ -3500,4 +3500,14 @@ addEventListener('popstate',()=>{if(dlg.open)dlg.close()});
 document.addEventListener('cv-language',()=>{showVerse();render()});
 cvLang.init();
 </script>
+<script>
+document.addEventListener('click',function(e){
+ if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ var a=e.target&&e.target.closest?e.target.closest('a[href="#accueil"]'):null;
+ if(!a)return;
+ e.preventDefault();
+ try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+ window.scrollTo(0,0);
+});
+</script>
 </body></html>
