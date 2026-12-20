@@ -21,7 +21,7 @@ du jour) se publie **directement depuis l'application**, sur le téléphone :
    [Configurer l'administration](#configurer-ladministration).
 
 Une console web de secours existe aussi (même contenu, utile depuis un
-ordinateur) : 👉 **https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/admin/**
+ordinateur) : 👉 **https://christvainqueur.org/admin/**
 — voir [Configurer l'administration](#configurer-ladministration) pour
 l'activer, optionnel.
 
@@ -31,7 +31,7 @@ Pour partager l'application (affiche, réseaux sociaux, QR code...), utilisez
 cette adresse — c'est la page à donner au public, jamais un lien
 `claude.ai` :
 
-👉 **https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/**
+👉 **https://christvainqueur.org/**
 
 C'est le site web du centre : il affiche en direct les mêmes publications que
 l'application (actualités, programme, prières audio, vidéos, verset du jour),
@@ -310,8 +310,8 @@ deux en même temps) :
 1. Sur GitHub, dépôt `CHRIST-VAINQUEUR` → **Settings** → **Pages** (menu de
    gauche) → sous *Build and deployment*, choisissez **Source : GitHub
    Actions**. Chaque mise à jour se republie seule ensuite, aux adresses :
-   - Téléchargement (publique) : https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/
-   - Console admin (de secours) : https://nicanortokpoabdias-dotcom.github.io/CHRIST-VAINQUEUR/admin/
+   - Téléchargement (publique) : https://christvainqueur.org/
+   - Console admin (de secours) : https://christvainqueur.org/admin/
 2. **(Recommandé) Enregistrer une application Web** : *Paramètres du projet*
    → *Ajouter une application* → icône **</>** → donnez-lui un nom (ex.
    "Console admin") → copiez l'objet `firebaseConfig` affiché et remplacez
@@ -321,6 +321,22 @@ deux en même temps) :
 
 Cette console n'a aucune protection par mot de passe : quiconque a le lien
 peut publier ou supprimer du contenu. Gardez le lien privé.
+
+**Nom de domaine `christvainqueur.org`** (acheté chez Porkbun, DNS Porkbun) :
+- DNS : quatre enregistrements `A` sur le domaine nu (`185.199.108.153`,
+  `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) et un `CNAME` `www`
+  vers `nicanortokpoabdias-dotcom.github.io` ;
+- GitHub → *Settings → Pages → Custom domain* : `christvainqueur.org`, puis
+  cocher *Enforce HTTPS* (le fichier `CNAME` n'est pas utilisé : le site est
+  déployé par GitHub Actions) ;
+- l'ancienne adresse `github.io` et le lien court `bit.ly` redirigent vers le
+  nouveau domaine ;
+- référencement : `download/robots.txt` et `download/sitemap.xml` ; propriété
+  « Domaine » dans Google Search Console (validation par enregistrement DNS
+  `TXT`) ;
+- si la console web de secours (`/admin/`) refuse la connexion sur le nouveau
+  domaine : console Firebase → *Authentication → Paramètres → Domaines
+  autorisés* → ajouter `christvainqueur.org`.
 
 </details>
 
