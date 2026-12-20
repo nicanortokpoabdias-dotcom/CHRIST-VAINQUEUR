@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/firestore_service.dart';
 import 'audio_admin_screen.dart';
+import 'churches_admin_screen.dart';
 import 'events_admin_screen.dart';
 import 'news_admin_screen.dart';
+import 'requests_admin_screen.dart';
 import 'verse_admin_screen.dart';
 import 'videos_admin_screen.dart';
 
-class AdminHomeScreen extends StatelessWidget {
+class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
+
+  @override
+  State<AdminHomeScreen> createState() => _AdminHomeScreenState();
+}
+
+class _AdminHomeScreenState extends State<AdminHomeScreen> {
+  // Un seul abonnement : le nombre de nouvelles demandes (pastille de l'onglet).
+  final Stream<int> _newRequests = FirestoreService.instance.watchNewRequestCount();
 
   Future<void> _lock(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
@@ -21,7 +32,7 @@ class AdminHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: 7,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Administration'),
@@ -32,24 +43,41 @@ class AdminHomeScreen extends StatelessWidget {
               onPressed: () => _lock(context),
             ),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
             tabs: [
-              Tab(icon: Icon(Icons.newspaper_outlined), text: 'Actualités'),
-              Tab(icon: Icon(Icons.calendar_month_outlined), text: 'Programme'),
-              Tab(icon: Icon(Icons.headphones_outlined), text: 'Prières'),
-              Tab(icon: Icon(Icons.play_circle_outline_rounded), text: 'Vidéos'),
-              Tab(icon: Icon(Icons.auto_stories_outlined), text: 'Verset'),
+              Tab(
+                icon: StreamBuilder<int>(
+                  stream: _newRequests,
+                  builder: (context, snapshot) {
+                    final count = snapshot.data ?? 0;
+                    return Badge(
+                      isLabelVisible: count > 0,
+                      label: Text(count > 99 ? '99+' : '$count'),
+                      child: const Icon(Icons.inbox_outlined),
+                    );
+                  },
+                ),
+                text: 'Demandes',
+              ),
+              const Tab(icon: Icon(Icons.newspaper_outlined), text: 'Actualités'),
+              const Tab(icon: Icon(Icons.calendar_month_outlined), text: 'Programme'),
+              const Tab(icon: Icon(Icons.headphones_outlined), text: 'Prières'),
+              const Tab(icon: Icon(Icons.play_circle_outline_rounded), text: 'Vidéos'),
+              const Tab(icon: Icon(Icons.auto_stories_outlined), text: 'Verset'),
+              const Tab(icon: Icon(Icons.church_outlined), text: 'Églises'),
             ],
           ),
         ),
         body: const TabBarView(
           children: [
+            RequestsAdminScreen(),
             NewsAdminScreen(),
             EventsAdminScreen(),
             AudioAdminScreen(),
             VideosAdminScreen(),
             VerseAdminScreen(),
+            ChurchesAdminScreen(),
           ],
         ),
       ),

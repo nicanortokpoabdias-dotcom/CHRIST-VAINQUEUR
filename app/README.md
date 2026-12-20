@@ -157,6 +157,41 @@ sert qu'à *imposer* un verset précis pour une date : si un document a sa
 | `meditation` | string?   | Courte méditation (optionnel)|
 | `date`       | timestamp | Date associée                |
 
+### Collection `churchRequests` (demandes d'église — privée)
+
+Créée par le site web (« Je veux une église dans ma localité ») ou ajoutée à la
+main dans l'onglet *Demandes* de l'application. **Lisible uniquement par
+l'administration déverrouillée** (voir plus bas).
+
+| Champ                          | Type      | Description                                   |
+|--------------------------------|-----------|-----------------------------------------------|
+| `nom`, `contact`               | string    | Nom et téléphone / e-mail de la personne      |
+| `ville`, `deptName`, `dept`    | string    | Localité, département (nom et code)           |
+| `latitude`, `longitude`        | number    | Repère placé sur la carte (au Bénin)          |
+| `lieu`, `typeLieu`, `capacite` | string    | Secteur souhaité / lieu proposé, type, capacité |
+| `soutien`, `aide`              | string    | Soutien proposé (Oui / Non / À discuter) et détail |
+| `message`                      | string    | Mot complémentaire (facultatif)               |
+| `statut`                       | string    | `nouvelle` ou `traitee`                       |
+| `source`                       | string    | `site`, `sms` (SMS collé) ou `manuel`         |
+| `createdAt`                    | timestamp | Heure du serveur                              |
+
+### Collection `churches` (annuaire des églises)
+
+Lecture publique ; modification depuis l'onglet *Églises* de l'application. Le
+site web affiche cette liste sur sa carte ; tant qu'elle est vide, il utilise
+les 66 églises d'origine (copie dans `app/assets/data/churches.json`, que
+l'application peut importer d'un geste).
+
+| Champ                    | Type    | Description                                  |
+|--------------------------|---------|----------------------------------------------|
+| `name`                   | string  | Nom de l'église                              |
+| `commune`, `dept`        | string  | Commune et code du département (ex. `ZO`)    |
+| `lat`, `lon`             | number  | Position exacte                              |
+| `repere`, `scope`        | string  | Indication d'itinéraire, secteur / autre nom |
+| `centerLat`, `centerLon` | number  | Centre de la commune (cadrage de la carte)   |
+| `ordre`                  | int     | Rang dans la liste                           |
+| `active`                 | bool    | `false` = masquée sur le site                |
+
 ## Configurer l'administration
 
 L'administration (dans l'app comme sur la console web de secours) a besoin
@@ -198,6 +233,13 @@ d'une seule chose côté Firebase, à faire une seule fois :
    }
    ```
 
+> Ces règles, très ouvertes, suffisent pour publier du contenu. Pour la
+> **boîte de réception privée** des demandes d'église, collez à la place celles
+> du fichier [`firebase/firestore.rules`](../firebase/firestore.rules) : elles
+> gardent exactement le même fonctionnement pour les actualités, le programme,
+> les prières, les vidéos et le verset, et protègent en plus les demandes (voir
+> la section suivante).
+
 C'est tout : ouvrez l'app, faites le geste caché (5 tapotements sur le
 logo) décrit plus haut, entrez le code administrateur, et publiez.
 
@@ -205,6 +247,57 @@ logo) décrit plus haut, entrez le code administrateur, et publiez.
 > mais pas les données elles-mêmes : toute personne qui l'obtient peut
 > publier ou supprimer du contenu. Ne le partagez qu'avec les personnes de
 > confiance qui gèrent le contenu du centre.
+
+## Boîte de réception privée des demandes (site → application)
+
+Sur le site, le bouton **« Je veux une église dans ma localité »** ouvre un
+questionnaire en quatre étapes. La demande est enregistrée dans Firestore et
+apparaît dans l'application, **Administration → onglet Demandes** (pastille
+avec le nombre de nouvelles demandes). Chaque demande propose les actions
+*Appeler*, *SMS*, *WhatsApp*, *E-mail* et *Carte*, et peut être marquée
+« traitée » ou supprimée.
+
+Les demandes reçues **par SMS** sur les deux numéros du Centre ne peuvent pas
+être lues automatiquement par l'application (Android l'interdit sans
+autorisation spéciale, et seulement sur les téléphones qui portent ces cartes
+SIM). À la place : copiez le SMS, ouvrez *Demandes → Ajouter une demande reçue
+par SMS*, touchez **Coller le SMS et remplir** — les champs se remplissent
+tout seuls ; vérifiez puis enregistrez.
+
+Dans l'onglet **Églises**, l'administration peut corriger ou préciser
+l'emplacement de chaque église (coller les coordonnées ou le lien Google Maps
+d'un point), son nom, son repère, la masquer ou en ajouter. Le site lit cette
+liste. La première fois, touchez **Importer les 66 églises** pour pouvoir les
+modifier.
+
+### Mise en route (une seule fois)
+
+1. **Choisissez un code secret** de 12 caractères au format `XXXX-XXXX-XXXX`
+   (majuscules et chiffres, ex. `AB12-CD34-EF56` — prenez-en un autre !).
+2. **Publiez les règles** : console Firebase → *Firestore Database* → onglet
+   *Règles* → remplacez tout le texte par celui de
+   [`firebase/firestore.rules`](../firebase/firestore.rules), après avoir
+   remplacé `REMPLACEZ_PAR_VOTRE_CODE` (dans `secretCode`) par votre code →
+   **Publier**. Ne mettez jamais le vrai code dans le dépôt GitHub : il est
+   public.
+3. **Dans l'application** : *Administration → Demandes* (ou *Églises*) → saisissez
+   le code. Il est demandé une seule fois par téléphone ; ce téléphone devient
+   « administrateur sécurisé ».
+
+Comment ça protège : les règles laissent le site *créer* une demande (après
+contrôle strict des champs et des limites du Bénin) mais seuls les téléphones
+qui ont saisi le code peuvent la *lire*, la modifier ou la supprimer. Le code
+n'est écrit que dans les règles publiées sur Firebase (et dans la session de
+chaque téléphone déverrouillé).
+
+- **Changer de code** (téléphone perdu, code divulgué) : modifiez-le dans
+  `secretCode` puis *Publier* : tous les téléphones sont aussitôt reverrouillés
+  et doivent saisir le nouveau code.
+- **Anti-spam** : rien n'empêche un robot d'envoyer de fausses demandes au
+  formulaire (Firebase ne limite pas le débit). Elles sont simples à
+  supprimer dans l'onglet *Demandes*.
+- Les règles ont été vérifiées avec l'émulateur Firestore (accès du site, d'un
+  téléphone verrouillé, d'un téléphone déverrouillé, changement de code).
 
 <details>
 <summary>Activer la page de téléchargement et la console web de secours (une fois)</summary>

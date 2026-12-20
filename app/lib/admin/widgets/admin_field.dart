@@ -9,12 +9,16 @@ class AdminTextField extends StatelessWidget {
     required this.label,
     this.maxLines = 1,
     this.keyboardType,
+    this.helperText,
+    this.suffixIcon,
   });
 
   final TextEditingController controller;
   final String label;
   final int maxLines;
   final TextInputType? keyboardType;
+  final String? helperText;
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +28,53 @@ class AdminTextField extends StatelessWidget {
         controller: controller,
         maxLines: maxLines,
         keyboardType: keyboardType,
+        decoration: InputDecoration(labelText: label, helperText: helperText, helperMaxLines: 4, suffixIcon: suffixIcon),
+      ),
+    );
+  }
+}
+
+/// Liste déroulante à choix unique (valeur → libellé affiché).
+class AdminChoiceField extends StatelessWidget {
+  const AdminChoiceField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.emptyLabel = 'Non précisé',
+  });
+
+  final String label;
+  final String value;
+  final Map<String, String> options;
+  final ValueChanged<String> onChanged;
+
+  /// Libellé de l'entrée « aucune valeur » ; null = pas d'entrée vide.
+  final String? emptyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <String, String>{'': ?emptyLabel, ...options};
+    // Une valeur reçue d'ailleurs (SMS, ancienne fiche) reste affichable.
+    if (value.isNotEmpty && !items.containsKey(value)) items[value] = value;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: InputDecorator(
         decoration: InputDecoration(labelText: label),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            isExpanded: true,
+            isDense: true,
+            value: items.containsKey(value) ? value : null,
+            hint: const Text('Choisir'),
+            items: [
+              for (final entry in items.entries)
+                DropdownMenuItem(value: entry.key, child: Text(entry.value, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) => onChanged(v ?? ''),
+          ),
+        ),
       ),
     );
   }

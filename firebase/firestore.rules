@@ -1,0 +1,144 @@
+// Règles de sécurité Firestore du Centre de Prière Christ Vainqueur.
+//
+// MODE D'EMPLOI (à faire une fois) : voir « Boîte de réception privée » dans
+// app/README.md. En bref : console Firebase → Firestore Database → Règles →
+// collez tout ce texte en REMPLAÇANT d'abord REMPLACEZ_PAR_VOTRE_CODE
+// (dans « function secretCode ») par le code secret choisi, au format
+// XXXX-XXXX-XXXX (majuscules et chiffres), puis « Publier ».
+//
+// NE METTEZ JAMAIS LE VRAI CODE DANS CE FICHIER DU DÉPÔT GITHUB (il est public).
+//
+// Ce que ces règles garantissent :
+//  - actualités, programme, prières, vidéos, verset : comme avant (lecture
+//    publique, écriture par l'administration connectée) ;
+//  - churchRequests (demandes d'église) : le site peut en CRÉER (formulaire
+//    strictement contrôlé) mais seuls les téléphones qui ont saisi le code
+//    secret peuvent les LIRE, les marquer « traitées » ou les supprimer ;
+//  - churches (annuaire des églises) : lecture publique (le site l'affiche),
+//    modification réservée aux téléphones qui ont saisi le code ;
+//  - adminSessions : un téléphone y crée sa session en saisissant le code.
+//    Changer le code ci-dessous verrouille aussitôt tous les téléphones.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Code secret de la boîte de réception, au format XXXX-XXXX-XXXX
+    // (lettres majuscules et chiffres), ex. AB12-CD34-EF56.
+    function secretCode() {
+      return 'REMPLACEZ_PAR_VOTRE_CODE';
+    }
+
+    // Garde-fou : tant que le code n'a pas été remplacé (ou s'il n'a pas le bon
+    // format), personne ne peut déverrouiller la boîte de réception.
+    function codeIsSet() {
+      return secretCode().matches('[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}');
+    }
+
+    // Vrai pour un téléphone dont la session contient le code secret actuel.
+    function isAdmin() {
+      return codeIsSet() && request.auth != null
+        && get(/databases/$(database)/documents/adminSessions/$(request.auth.uid)).data.code == secretCode();
+    }
+
+    // Champ texte facultatif : s'il est présent, c'est un texte de taille limitée.
+    function textOk(d, key, max) {
+      return !(key in d) || (d[key] is string && d[key].size() <= max);
+    }
+
+    function inBenin(lat, lon) {
+      return lat is number && lon is number
+        && lat >= 6.1 && lat <= 12.6 && lon >= 0.65 && lon <= 3.95;
+    }
+
+    // ---- Sessions administrateur ------------------------------------------
+    match /adminSessions/{uid} {
+      allow create, update: if codeIsSet() && request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'createdAt'])
+        && request.resource.data.code == secretCode()
+        && request.resource.data.createdAt == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---- Demandes « Je veux une église dans ma localité » ------------------
+    // Demande envoyée depuis le site par un visiteur (sans connexion).
+    function validSiteRequest(requestId) {
+      let d = request.resource.data;
+      return requestId.matches('[A-Za-z0-9-]{16,64}')
+        && d.keys().hasOnly(['dept', 'deptName', 'ville', 'localite', 'latitude', 'longitude',
+            'lieu', 'typeLieu', 'capacite', 'soutien', 'aide', 'nom', 'contact', 'message',
+            'accord', 'statut', 'source', 'createdAt'])
+        && d.keys().hasAll(['ville', 'latitude', 'longitude', 'nom', 'contact', 'accord',
+            'statut', 'source', 'createdAt'])
+        && d.source == 'site' && d.statut == 'nouvelle' && d.accord == true
+        && d.createdAt == request.time
+        && inBenin(d.latitude, d.longitude)
+        && d.nom is string && d.nom.size() >= 1 && d.nom.size() <= 120
+        && d.contact is string && d.contact.size() >= 3 && d.contact.size() <= 200
+        && d.ville is string && d.ville.size() >= 1 && d.ville.size() <= 200
+        && textOk(d, 'dept', 10) && textOk(d, 'deptName', 60) && textOk(d, 'localite', 300)
+        && textOk(d, 'lieu', 100) && textOk(d, 'typeLieu', 100) && textOk(d, 'capacite', 100)
+        && textOk(d, 'soutien', 100) && textOk(d, 'aide', 300) && textOk(d, 'message', 1500);
+    }
+
+    // Demande ajoutée à la main depuis l'application (SMS reçu, appel…).
+    function validManualRequest() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['dept', 'deptName', 'ville', 'localite', 'latitude', 'longitude',
+            'lieu', 'typeLieu', 'capacite', 'soutien', 'aide', 'nom', 'contact', 'message',
+            'accord', 'statut', 'source', 'createdAt'])
+        && d.keys().hasAll(['ville', 'nom', 'contact', 'accord', 'statut', 'source', 'createdAt'])
+        && d.source in ['sms', 'manuel'] && d.statut == 'nouvelle' && d.accord == true
+        && d.createdAt == request.time
+        && (!('latitude' in d) || !('longitude' in d) || inBenin(d.latitude, d.longitude))
+        && ('latitude' in d) == ('longitude' in d)
+        && d.nom is string && d.nom.size() <= 120
+        && d.contact is string && d.contact.size() <= 200
+        && d.ville is string && d.ville.size() <= 200
+        && textOk(d, 'dept', 10) && textOk(d, 'deptName', 60) && textOk(d, 'localite', 300)
+        && textOk(d, 'lieu', 100) && textOk(d, 'typeLieu', 100) && textOk(d, 'capacite', 100)
+        && textOk(d, 'soutien', 100) && textOk(d, 'aide', 300) && textOk(d, 'message', 1500);
+    }
+
+    match /churchRequests/{requestId} {
+      allow read: if isAdmin();
+      allow create: if validSiteRequest(requestId) || (isAdmin() && validManualRequest());
+      // Seul le statut peut changer (nouvelle ↔ traitée).
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut'])
+        && request.resource.data.statut in ['nouvelle', 'traitee'];
+      allow delete: if isAdmin();
+    }
+
+    // ---- Annuaire des églises ----------------------------------------------
+    function validChurch() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'commune', 'dept', 'lat', 'lon', 'repere', 'scope',
+            'centerLat', 'centerLon', 'ordre', 'active', 'updatedAt'])
+        && d.keys().hasAll(['name', 'commune', 'dept', 'lat', 'lon', 'ordre', 'active', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 200
+        && d.commune is string && d.commune.size() >= 1 && d.commune.size() <= 100
+        && d.dept is string && d.dept.size() <= 10
+        && inBenin(d.lat, d.lon)
+        && (!('centerLat' in d) || !('centerLon' in d) || inBenin(d.centerLat, d.centerLon))
+        && d.ordre is int && d.active is bool
+        && textOk(d, 'repere', 400) && textOk(d, 'scope', 200)
+        && d.updatedAt == request.time;
+    }
+
+    match /churches/{churchId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validChurch();
+      allow delete: if isAdmin();
+    }
+
+    // ---- Tout le reste (actualités, programme, prières, vidéos, verset…) ----
+    // Comme avant : lecture publique, écriture par l'administration connectée.
+    // Les trois collections ci-dessus sont exclues ici : elles ont leurs règles.
+    match /{col}/{document=**} {
+      allow read: if col != 'churchRequests' && col != 'adminSessions';
+      allow write: if request.auth != null
+        && col != 'churchRequests' && col != 'adminSessions' && col != 'churches';
+    }
+  }
+}

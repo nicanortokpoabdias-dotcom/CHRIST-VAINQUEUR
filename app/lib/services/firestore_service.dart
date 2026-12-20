@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/audio_message.dart';
+import '../models/church.dart';
+import '../models/church_request.dart';
 import '../models/daily_verse.dart';
 import '../models/news_article.dart';
 import '../models/prayer_event.dart';
@@ -156,5 +161,160 @@ class FirestoreService {
       },
     );
     return controller.stream;
+  }
+
+  // ---------------------------------------------------------------------
+  // Boîte de réception : demandes « Je veux une église dans ma localité »
+  // envoyées depuis le site web (collection `churchRequests`).
+  //
+  // Ces demandes contiennent des données personnelles : les règles Firestore
+  // n'autorisent leur lecture qu'aux appareils dont la « session
+  // administrateur » (`adminSessions/{uid}`) a été créée avec le code secret
+  // de la boîte de réception (voir firebase/firestore.rules).
+  // ---------------------------------------------------------------------
+
+  Future<User> _ensureSignedIn() async {
+    final auth = FirebaseAuth.instance;
+    return auth.currentUser ?? (await auth.signInAnonymously()).user!;
+  }
+
+  /// Demandes reçues, les plus récentes d'abord. Si la boîte est verrouillée
+  /// sur cet appareil, le flux se termine par une erreur `permission-denied`.
+  Stream<List<ChurchRequest>> watchChurchRequests() async* {
+    await _waitForFirebase();
+    await _ensureSignedIn();
+    yield* FirebaseFirestore.instance
+        .collection('churchRequests')
+        .orderBy('createdAt', descending: true)
+        .limit(300)
+        .snapshots()
+        .map((snap) => snap.docs.map(ChurchRequest.fromFirestore).toList());
+  }
+
+  /// Nombre de nouvelles demandes (pastille de l'onglet). Vaut 0 tant que la
+  /// boîte est verrouillée ; se rétablit seul après le déverrouillage.
+  Stream<int> watchNewRequestCount() async* {
+    await _waitForFirebase();
+    while (true) {
+      try {
+        await _ensureSignedIn();
+        // `await for` (et non `yield*`) : une erreur du flux, par exemple le
+        // refus de lecture quand la boîte est verrouillée, est ainsi levée ici.
+        await for (final snap in FirebaseFirestore.instance
+            .collection('churchRequests')
+            .where('statut', isEqualTo: ChurchRequest.statutNouvelle)
+            .snapshots()) {
+          yield snap.size;
+        }
+      } catch (error) {
+        debugPrint('Boîte de réception verrouillée ou indisponible: $error');
+      }
+      yield 0;
+      await Future<void>.delayed(const Duration(seconds: 8));
+    }
+  }
+
+  /// Déverrouille la boîte sur cet appareil. Retourne false si le code est
+  /// refusé par les règles Firestore.
+  Future<bool> unlockInbox(String code) async {
+    await _waitForFirebase();
+    final user = await _ensureSignedIn();
+    try {
+      await FirebaseFirestore.instance.collection('adminSessions').doc(user.uid).set({
+        'code': code,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      return true;
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return false;
+      rethrow;
+    }
+  }
+
+  /// Reverrouille la boîte sur cet appareil (supprime la session).
+  Future<void> lockInbox() async {
+    await _waitForFirebase();
+    final user = await _ensureSignedIn();
+    await FirebaseFirestore.instance.collection('adminSessions').doc(user.uid).delete();
+  }
+
+  Future<void> setRequestHandled(String id, {required bool handled}) {
+    return FirebaseFirestore.instance.collection('churchRequests').doc(id).update({
+      'statut': handled ? ChurchRequest.statutTraitee : ChurchRequest.statutNouvelle,
+    });
+  }
+
+  Future<void> deleteRequest(String id) {
+    return FirebaseFirestore.instance.collection('churchRequests').doc(id).delete();
+  }
+
+  /// Vrai si cet appareil a déverrouillé l'administration sécurisée (boîte de
+  /// réception et annuaire des églises). Le test est une lecture d'une seule
+  /// demande : les règles Firestore ne l'acceptent que si la session de cet
+  /// appareil contient le code secret actuel.
+  Future<bool> hasAdminSession() async {
+    await _waitForFirebase();
+    await _ensureSignedIn();
+    try {
+      await FirebaseFirestore.instance.collection('churchRequests').limit(1).get();
+      return true;
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return false;
+      rethrow;
+    }
+  }
+
+  /// Ajoute une demande saisie à la main (ex. reçue par SMS). Réservé à
+  /// l'administration déverrouillée.
+  Future<void> addManualRequest(ChurchRequest request, {required String source}) {
+    return FirebaseFirestore.instance.collection('churchRequests').add(request.toNewDocument(source: source));
+  }
+
+  // ---------------------------------------------------------------------
+  // Annuaire des églises (collection `churches`) : lecture publique, écriture
+  // réservée à l'administration déverrouillée. Le site web lit cette liste
+  // pour sa carte ; tant qu'elle est vide, il utilise la liste intégrée.
+  // ---------------------------------------------------------------------
+
+  Stream<List<Church>> watchChurches() async* {
+    await _waitForFirebase();
+    yield* FirebaseFirestore.instance
+        .collection('churches')
+        .orderBy('ordre')
+        .snapshots()
+        .map((snap) => snap.docs.map(Church.fromFirestore).toList());
+  }
+
+  Future<void> saveChurch(Church church) {
+    final collection = FirebaseFirestore.instance.collection('churches');
+    final doc = church.id.isEmpty ? collection.doc() : collection.doc(church.id);
+    return doc.set({...church.toMap(), 'updatedAt': FieldValue.serverTimestamp()});
+  }
+
+  Future<void> deleteChurch(String id) {
+    return FirebaseFirestore.instance.collection('churches').doc(id).delete();
+  }
+
+  /// Importe les 66 églises d'origine (fichier intégré à l'application) dans
+  /// la base, pour les rendre modifiables. Les fiches qui portent le même
+  /// identifiant sont remplacées par la version d'origine : à n'utiliser que
+  /// sur une liste vide.
+  Future<int> importDefaultChurches() async {
+    final raw = await rootBundle.loadString('assets/data/churches.json');
+    final items = (jsonDecode(raw) as Map<String, dynamic>)['churches'] as List<dynamic>;
+    final collection = FirebaseFirestore.instance.collection('churches');
+    // Par lots de 10 : les règles de sécurité vérifient la session
+    // administrateur pour chaque écriture, et Firestore limite ces
+    // vérifications à 20 par lot.
+    for (var start = 0; start < items.length; start += 10) {
+      final batch = FirebaseFirestore.instance.batch();
+      for (final item in items.skip(start).take(10)) {
+        final map = item as Map<String, dynamic>;
+        final church = Church.fromMap(map['id'] as String, map);
+        batch.set(collection.doc(church.id), {...church.toMap(), 'updatedAt': FieldValue.serverTimestamp()});
+      }
+      await batch.commit();
+    }
+    return items.length;
   }
 }
