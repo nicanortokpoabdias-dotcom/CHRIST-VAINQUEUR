@@ -260,6 +260,24 @@
 .cv-mail{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;border:1px solid #b8cbf7;border-radius:12px;color:#163dba;font-weight:700;font-size:.95rem;overflow-wrap:anywhere;text-align:center;transition:background .2s,transform .2s}
 .cv-mail:hover{background:#eef3ff;transform:translateY(-2px)}
 .footer-mail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
+.pastor-frame.pastor-cutout{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.pastor-frame.pastor-cutout:focus-visible .pastor-image-wrap{outline:3px solid #ffd88a;outline-offset:4px;border-radius:14px}
+.pb-hint{position:absolute;z-index:6;top:5%;left:4%;width:36px;height:36px;border-radius:50%;background:#fff;color:#1b47c4;display:grid;place-items:center;box-shadow:0 5px 16px #0a1236b0;pointer-events:none;animation:pbPulse 2.4s ease-in-out 1.8s 3;transition:opacity .2s}
+.pb-hint svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pastor-feature.pb-open .pb-hint{opacity:0}
+@keyframes pbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16);box-shadow:0 0 0 9px #ffffff40,0 5px 16px #0a1236b0}}
+.pastor-bubble{position:absolute;z-index:15;left:0;top:0;width:min(400px,calc(100vw - 20px));padding:20px 22px 15px;border-radius:28px;background:#fffdf7;color:#1a2550;border:1px solid #f0dfae;box-shadow:0 24px 64px #040b2fb3,0 0 0 4px #ffffff26;font:400 15.4px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;text-align:left;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transform:scale(.86);pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+.pastor-bubble.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .25s ease .22s,transform .34s cubic-bezier(.2,.9,.3,1.25) .22s,visibility 0s}
+.pastor-bubble p{margin:0 0 .6em;padding:0;max-width:none;color:#1a2550;font:inherit}
+.pastor-bubble p:first-of-type{padding-right:28px}
+.pastor-bubble p.pb-sign{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;color:#9a6b1d;text-align:right;margin:.2em 0 0}
+.pb-close{position:absolute;top:9px;right:11px;width:30px;height:30px;border:0;border-radius:50%;background:#eef1fb;color:#1a2550;font:400 21px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.pb-close:hover{background:#dfe5f8}
+.pb-dots{position:absolute;left:0;top:0;width:0;height:0;z-index:16;pointer-events:none}
+.pb-dots i{position:absolute;border-radius:50%;background:#fffdf7;border:1px solid #f0dfae;box-shadow:0 7px 18px #040b2f66;opacity:0;transform:scale(.3);transition:opacity .15s,transform .15s}
+.pb-dots.is-open i{opacity:1;transform:none;transition:opacity .2s var(--d,0s),transform .28s cubic-bezier(.2,.9,.3,1.4) var(--d,0s)}
+@media(max-width:800px){.pastor-bubble{font-size:13.6px;line-height:1.45;padding:17px 19px 13px}.pastor-bubble p{margin-bottom:.5em}}
+@media(max-width:460px){.pastor-bubble{font-size:13px;line-height:1.42;padding:15px 17px 12px;border-radius:22px}.pb-close{top:6px;right:8px}}
 .cv-info{display:flex;align-items:baseline;gap:8px;color:#56637d;font-size:.9rem;line-height:1.5;margin:16px 0 26px}
 .cv-info span{display:inline-grid;place-content:center;border:1px solid #7281a0;border-radius:50%;width:16px;height:16px;font:italic bold .78rem Georgia;flex-shrink:0}
 .cv-place,.cv-empty{animation:cvFade .35s both;padding:16px 3px}
@@ -477,8 +495,8 @@ html:has(.rq-dialog[open]){overflow:hidden}
 <div class="logo-stage" aria-hidden="true"><div class="ring ring-outer"></div><div class="ring ring-mid"></div><div class="ring ring-inner"></div><div class="orbit orbit-gold"></div><div class="orbit orbit-blue"></div><div class="ring-spark spark-one"></div><div class="ring-spark spark-two"></div><div class="star star-a">✦</div><div class="star star-b">✦</div><div class="star star-c">✧</div><div class="logo-disc"><img src="assets/logo.webp" alt=""></div></div>
 <blockquote class="church-motto"><span>« Vous connaîtrez la vérité,<br class="motto-break"> et la vérité vous affranchira. »</span><cite>Jean 8:32</cite></blockquote>
 </div>
-<figure class="pastor-feature" aria-labelledby="pastor-name">
-<div class="pastor-frame pastor-cutout">
+<figure class="pastor-feature" aria-labelledby="pastor-name"><span class="pb-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+<div class="pastor-frame pastor-cutout" id="pastor-photo" tabindex="0" role="button" aria-controls="pastor-bubble" aria-describedby="pastor-bubble" aria-expanded="false" aria-label="Lire le message du pasteur TOKPO Adolphe">
 <div class="pastor-image-wrap"><img src="assets/pastor.webp" width="880" height="1286" alt="Pasteur principal TOKPO Adolphe, souriant et prêchant avec un microphone" fetchpriority="high" decoding="async"></div>
 </div>
 <figcaption><span>Pasteur principal</span><strong id="pastor-name">TOKPO Adolphe</strong></figcaption>
@@ -1912,5 +1930,80 @@ form.onsubmit=async e=>{
 };
 })();
 
+</script>
+<div class="pastor-bubble" id="pastor-bubble" role="status" aria-live="polite" aria-label="Message du pasteur"><button class="pb-close" type="button" aria-label="Fermer le message">×</button><p>Je suis le pasteur TOKPO Adolphe, pasteur principal, et j’ai eu la grâce de recevoir de Dieu cette grande vision.</p><p>Je suis heureux de ta visite sur notre page !</p><p>Nous sommes une communauté unie dans la prière, nourrie par la Parole et fortifiée dans la foi. Nous serions très honorés et heureux de compter un précieux enfant de notre Seigneur et Sauveur Jésus-Christ parmi les membres de notre communauté.</p><p>Que Dieu te bénisse pendant que tu cherches l’église la plus proche de toi pour ton prochain culte. Nous avons hâte de te rencontrer !</p><p class="pb-sign">— Pasteur TOKPO Adolphe</p></div><div class="pb-dots" id="pastor-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<script>
+(()=>{
+const photo=document.getElementById('pastor-photo'),bubble=document.getElementById('pastor-bubble'),dotsBox=document.getElementById('pastor-dots');
+if(!photo||!bubble||!dotsBox)return;
+const fig=photo.closest('.pastor-feature'),close=bubble.querySelector('.pb-close'),dots=[...dotsBox.children];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const SHOW_MS=20000,M=10,GAP=52;
+let open=false,timer=0,hoverTimer=0,startY=0,quietUntil=0,viaHover=false,hovering=false,needLeave=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const headerBottom=()=>{const h=document.querySelector('.header');return h?Math.max(0,Math.round(h.getBoundingClientRect().bottom)):0};
+function place(allowScroll){
+ bubble.style.maxHeight='';bubble.style.overflowY='';
+ const vw=document.documentElement.clientWidth,vh=innerHeight,fr=photo.getBoundingClientRect();
+ const small=matchMedia('(max-width:800px)').matches,limit=headerBottom()+6,SIZES=small?[14,10,7,5]:[19,14,10,7];
+ const hx=fr.left+fr.width*.44,hy=fr.top+fr.height*.09;                        // tête du pasteur
+ const spaceR=vw-fr.right-M-14,spaceL=fr.left+fr.width*.05-M-14,WANT=small?420:400,MIN=290;
+ let side='top';
+ if(!small){if(spaceR>=MIN)side='right';else if(spaceL>=MIN)side='left'}        // à droite si la place suffit, sinon à gauche ; au-dessus sur téléphone
+ const w=Math.round(side==='right'?Math.min(WANT,spaceR):side==='left'?Math.min(WANT,spaceL):Math.min(WANT,vw-2*M));
+ bubble.style.width=w+'px';
+ let bh=bubble.offsetHeight,left,top,d=0;
+ if(side==='top'){
+  left=clamp(hx-w*.72,M,vw-w-M);
+  const room=hy-GAP-limit;
+  if(bh>room&&allowScroll)d=Math.max(0,Math.min(bh-room,scrollY,vh-M-(fr.top+fr.height*.55))); // on fait défiler vers le haut pour libérer la place, photo toujours visible
+  if(bh>room+d){bh=Math.max(120,room+d);bubble.style.maxHeight=bh+'px';bubble.style.overflowY='auto'}
+  top=hy-GAP-bh;
+ }else{
+  left=side==='right'?fr.right+14:fr.left+fr.width*.05-14-w;
+  const maxH=vh-limit-M;if(bh>maxH){bh=maxH;bubble.style.maxHeight=bh+'px';bubble.style.overflowY='auto'}
+  top=clamp(fr.top+fr.height*.02,limit,vh-M-bh);
+ }
+ bubble.style.left=Math.round(left+scrollX)+'px';bubble.style.top=Math.round(top+scrollY)+'px';
+ // chaîne de petites bulles : de la bordure de la grande bulle vers la tête
+ let ax,ay,ex,ey;
+ if(side==='top'){ax=clamp(hx,left+28,left+w-28);ay=top+bh;ex=hx;ey=hy-12}
+ else{ax=side==='right'?left:left+w;ay=clamp(hy,top+28,top+bh-28);ex=hx+(side==='right'?1:-1)*fr.width*.17;ey=hy}
+ dots.forEach((dot,i)=>{const t=[.14,.36,.56,.74][i],s=SIZES[i],x=ax+(ex-ax)*t,y=ay+(ey-ay)*t;
+  dot.style.width=dot.style.height=s+'px';dot.style.left=Math.round(x-s/2+scrollX)+'px';dot.style.top=Math.round(y-s/2+scrollY)+'px';dot.style.setProperty('--d',((3-i)*65)+'ms')});
+ bubble.style.transformOrigin=Math.round(ax-left)+'px '+Math.round(ay-top)+'px';
+ bubble.dataset.side=side;
+ if(d&&allowScroll){quietUntil=Date.now()+1200;scrollBy({top:-d,behavior:reduce.matches?'auto':'smooth'});setTimeout(()=>{startY=scrollY},1250)}
+}
+function arm(ms){clearTimeout(timer);timer=setTimeout(()=>{if(hovering)arm(4000);else hide()},ms)}
+function show(byHover){
+ if(open){if(!byHover)viaHover=false;arm(SHOW_MS);return}
+ open=true;viaHover=!!byHover;startY=scrollY;
+ place(true);bubble.classList.add('is-open');dotsBox.classList.add('is-open');fig.classList.add('pb-open');photo.setAttribute('aria-expanded','true');
+ arm(SHOW_MS);
+ addEventListener('scroll',onScroll,{passive:true});document.addEventListener('pointerdown',onOutside,true);
+ document.addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVis);addEventListener('resize',onResize);
+}
+function hide(){
+ if(!open)return;open=false;clearTimeout(timer);clearTimeout(hoverTimer);viaHover=false;needLeave=true;
+ bubble.classList.remove('is-open');dotsBox.classList.remove('is-open');fig.classList.remove('pb-open');photo.setAttribute('aria-expanded','false');
+ removeEventListener('scroll',onScroll);document.removeEventListener('pointerdown',onOutside,true);
+ document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);removeEventListener('resize',onResize);
+}
+function onScroll(){if(Date.now()<quietUntil)return;if(Math.abs(scrollY-startY)>70)hide()}
+function onOutside(e){if(!bubble.contains(e.target)&&!photo.contains(e.target))hide()}
+function onKey(e){if(e.key==='Escape'){hide();photo.focus({preventScroll:true})}}
+function onVis(){if(document.hidden)hide()}
+function onResize(){if(open)place(false)}
+function leave(){hovering=false;if(viaHover){clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{if(!hovering)hide()},1600)}}
+photo.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hovering=true;clearTimeout(hoverTimer);if(!needLeave)show(true)});
+photo.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;needLeave=false;leave()});
+bubble.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hovering=true;clearTimeout(hoverTimer)});
+bubble.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;leave()});
+const toggle=()=>{if(open&&!viaHover)hide();else{needLeave=false;show(false)}};
+photo.addEventListener('click',toggle);
+photo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+close.addEventListener('click',()=>{hide();photo.focus({preventScroll:true})});
+})();
 </script>
 </body></html>
