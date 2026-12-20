@@ -260,21 +260,34 @@
 .cv-mail{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;border:1px solid #b8cbf7;border-radius:12px;color:#163dba;font-weight:700;font-size:.95rem;overflow-wrap:anywhere;text-align:center;transition:background .2s,transform .2s}
 .cv-mail:hover{background:#eef3ff;transform:translateY(-2px)}
 .footer-mail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
-.hero-visual.hero-visual-duo{position:relative;row-gap:0}
-.hero-visual-duo>.emblem-panel,.hero-visual-duo>.pastor-feature{grid-row:2}
-.hero-visual-duo>.pastor-feature{align-self:start}
-.pastor-bubble{grid-column:1/-1;grid-row:1;justify-self:center;position:relative;z-index:5;width:min(740px,100%);margin:0 0 72px;padding:22px 30px 17px;border-radius:32px;background:linear-gradient(180deg,#fffefa,#fff8e6);color:#1a2550;border:1px solid #f0dfae;box-shadow:0 22px 60px #040b2fa8,0 0 0 4px #ffffff26;font:400 16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;text-align:center;animation:pbIn 1s cubic-bezier(.2,.9,.3,1.2) .8s both,pbFloat 6.5s ease-in-out 1.9s infinite,pbGlow 5.5s ease-in-out 1.9s infinite}
-.pastor-bubble p{margin:0 0 .6em;padding:0;max-width:none;font:inherit;color:#1a2550}
-.pastor-bubble p.pb-sign{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:1.06em;color:#9a6b1d;margin:.35em 0 0}
-.pb-chain{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
-.pb-chain i{position:absolute;border-radius:50%;background:#fffdf7;border:1px solid #f0dfae;box-shadow:0 6px 16px #040b2f66;animation:pbDot 3.8s ease-in-out infinite}
-.pb-chain i:nth-child(2){animation-delay:.35s}.pb-chain i:nth-child(3){animation-delay:.7s}.pb-chain i:nth-child(4){animation-delay:1.05s}
-@keyframes pbIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.pastor-frame.pastor-cutout{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.pb-fixed .pastor-frame.pastor-cutout{cursor:default}
+.pastor-frame.pastor-cutout:focus-visible .pastor-image-wrap{outline:3px solid #ffd88a;outline-offset:4px;border-radius:14px}
+.pb-hint{position:absolute;z-index:6;top:5%;left:4%;width:34px;height:34px;border-radius:50%;background:#fff;color:#1b47c4;display:grid;place-items:center;box-shadow:0 5px 16px #0a1236b0;pointer-events:none;animation:pbPulse 2.4s ease-in-out 1.8s 3;transition:opacity .2s}
+.pb-hint svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pb-fixed .pb-hint,.pastor-feature.pb-open .pb-hint{display:none}
+@keyframes pbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16);box-shadow:0 0 0 9px #ffffff40,0 5px 16px #0a1236b0}}
+.pastor-bubble{position:absolute;z-index:15;left:0;top:0;width:min(330px,calc(100vw - 20px));padding:18px 20px 14px;border-radius:26px;background:linear-gradient(180deg,#fffefa,#fff8e6);color:#1a2550;border:1px solid #f0dfae;box-shadow:0 22px 60px #040b2fb3,0 0 0 4px #ffffff26;font:400 14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;text-align:center;overscroll-behavior:contain;opacity:0;visibility:hidden;transform:scale(.86);pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+.pastor-bubble.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .25s ease .2s,transform .34s cubic-bezier(.2,.9,.3,1.25) .2s,visibility 0s}
+.pastor-bubble p{margin:0 0 .55em;padding:0;max-width:none;font:inherit;color:#1a2550}
+.pastor-bubble:not(.is-fixed) p:first-of-type{padding:0 25px}
+.pastor-bubble p.pb-sign{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:1.05em;color:#9a6b1d;margin:.3em 0 0}
+.pb-close{position:absolute;top:7px;right:9px;width:28px;height:28px;border:0;border-radius:50%;background:#eef1fb;color:#1a2550;font:400 20px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.pb-close:hover{background:#dfe5f8}
+.pb-dots{position:absolute;left:0;top:0;width:0;height:0;z-index:16;pointer-events:none}
+.pb-dots i{position:absolute;border-radius:50%;background:#fffdf7;border:1px solid #f0dfae;box-shadow:0 6px 16px #040b2f66;opacity:0;transform:scale(.3);transition:opacity .15s,transform .15s}
+.pb-dots.is-open i{opacity:1;transform:none;transition:opacity .2s var(--d,0s),transform .28s cubic-bezier(.2,.9,.3,1.4) var(--d,0s)}
+.pastor-bubble.is-fixed{width:270px;padding:15px 17px 12px;border-radius:22px;font-size:12.4px;line-height:1.46;animation:pbIn .9s cubic-bezier(.2,.9,.3,1.2) .5s both,pbFloat 6.5s ease-in-out 1.6s infinite,pbGlow 5.5s ease-in-out 1.6s infinite}
+.pastor-bubble.is-fixed .pb-close{display:none}
+.pastor-bubble.is-fixed p{margin-bottom:.5em}
+.pb-dots.is-fixed i{animation:pbDot 3.8s ease-in-out infinite}
+.pb-dots.is-fixed i:nth-child(2){animation-delay:.35s}.pb-dots.is-fixed i:nth-child(3){animation-delay:.7s}.pb-dots.is-fixed i:nth-child(4){animation-delay:1.05s}
+@keyframes pbIn{from{opacity:0;transform:translateX(-14px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes pbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes pbGlow{0%,100%{box-shadow:0 22px 60px #040b2fa8,0 0 0 4px #ffffff26,0 0 0 0 #eacb8500}50%{box-shadow:0 26px 66px #040b2fb0,0 0 0 4px #ffffff33,0 0 30px 6px #eacb8550}}
+@keyframes pbGlow{0%,100%{box-shadow:0 22px 60px #040b2fb3,0 0 0 4px #ffffff26,0 0 0 0 #eacb8500}50%{box-shadow:0 26px 66px #040b2fb8,0 0 0 4px #ffffff33,0 0 28px 5px #eacb8550}}
 @keyframes pbDot{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.14)}}
-@media(max-width:800px){.pastor-bubble{width:100%;margin-bottom:64px;padding:19px 22px 14px;border-radius:26px;font-size:14.6px;line-height:1.5}}
-@media(max-width:460px){.pastor-bubble{margin-bottom:60px;padding:16px 16px 12px;border-radius:22px;font-size:13.8px}}
+@media(max-width:800px){.pastor-bubble{font-size:13.2px;line-height:1.45;padding:16px 18px 12px}.pastor-bubble p{margin-bottom:.5em}}
+@media(max-width:460px){.pastor-bubble{font-size:12.8px;line-height:1.42;padding:14px 16px 11px;border-radius:22px}.pb-close{top:5px;right:7px}}
 .cv-info{display:flex;align-items:baseline;gap:8px;color:#56637d;font-size:.9rem;line-height:1.5;margin:16px 0 26px}
 .cv-info span{display:inline-grid;place-content:center;border:1px solid #7281a0;border-radius:50%;width:16px;height:16px;font:italic bold .78rem Georgia;flex-shrink:0}
 .cv-place,.cv-empty{animation:cvFade .35s both;padding:16px 3px}
@@ -488,14 +501,12 @@ html:has(.rq-dialog[open]){overflow:hidden}
 <a class="hero-note cv-hero-link" id="cv-hero-near" href="#eglises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>Trouver l’église la plus proche de moi</a>
 </div>
 <div class="hero-visual hero-visual-duo">
-<aside class="pastor-bubble" id="pastor-bubble" aria-label="Message du pasteur TOKPO Adolphe"><p>Je suis le pasteur TOKPO Adolphe, pasteur principal, et j’ai eu la grâce de recevoir de Dieu cette grande vision.</p><p>Je suis heureux de ta visite sur notre page !</p><p>Nous sommes une communauté unie dans la prière, nourrie par la Parole et fortifiée dans la foi. Nous serions très honorés et heureux de compter un précieux enfant de notre Seigneur et Sauveur Jésus-Christ comme toi parmi les membres de notre communauté.</p><p>Que Dieu te bénisse pendant que tu cherches l’église la plus proche de toi pour ton prochain culte. Nous avons hâte de te rencontrer !</p><p class="pb-sign">— Pasteur TOKPO Adolphe</p></aside>
-<div class="pb-chain" id="pb-chain" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="emblem-panel">
 <div class="logo-stage" aria-hidden="true"><div class="ring ring-outer"></div><div class="ring ring-mid"></div><div class="ring ring-inner"></div><div class="orbit orbit-gold"></div><div class="orbit orbit-blue"></div><div class="ring-spark spark-one"></div><div class="ring-spark spark-two"></div><div class="star star-a">✦</div><div class="star star-b">✦</div><div class="star star-c">✧</div><div class="logo-disc"><img src="assets/logo.webp" alt=""></div></div>
 <blockquote class="church-motto"><span>« Vous connaîtrez la vérité,<br class="motto-break"> et la vérité vous affranchira. »</span><cite>Jean 8:32</cite></blockquote>
 </div>
-<figure class="pastor-feature" aria-labelledby="pastor-name">
-<div class="pastor-frame pastor-cutout">
+<figure class="pastor-feature" aria-labelledby="pastor-name"><span class="pb-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+<div class="pastor-frame pastor-cutout" id="pastor-photo" tabindex="0" role="button" aria-controls="pastor-bubble" aria-describedby="pastor-bubble" aria-expanded="false" aria-label="Lire le message du pasteur TOKPO Adolphe">
 <div class="pastor-image-wrap"><img src="assets/pastor.webp" width="880" height="1286" alt="Pasteur principal TOKPO Adolphe, souriant et prêchant avec un microphone" fetchpriority="high" decoding="async"></div>
 </div>
 <figcaption><span>Pasteur principal</span><strong id="pastor-name">TOKPO Adolphe</strong></figcaption>
@@ -1930,26 +1941,109 @@ form.onsubmit=async e=>{
 })();
 
 </script>
+<div class="pastor-bubble" id="pastor-bubble" role="status" aria-live="polite" aria-label="Message du pasteur TOKPO Adolphe"><button class="pb-close" type="button" aria-label="Fermer le message">×</button><p>Je suis le pasteur TOKPO Adolphe, pasteur principal, et j’ai eu la grâce de recevoir de Dieu cette grande vision.</p><p>Je suis heureux de ta visite sur notre page !</p><p>Nous sommes une communauté unie dans la prière, nourrie par la Parole et fortifiée dans la foi. Nous serions très honorés et heureux de compter un précieux enfant de notre Seigneur et Sauveur Jésus-Christ comme toi parmi les membres de notre communauté.</p><p>Que Dieu te bénisse pendant que tu cherches l’église la plus proche de toi pour ton prochain culte. Nous avons hâte de te rencontrer !</p><p class="pb-sign">— Pasteur TOKPO Adolphe</p></div><div class="pb-dots" id="pastor-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <script>
 (()=>{
-const bubble=document.getElementById('pastor-bubble'),chain=document.getElementById('pb-chain');
-if(!bubble||!chain)return;
-const box=bubble.parentElement,fig=box.querySelector('.pastor-feature'),dots=[...chain.children];
+const photo=document.getElementById('pastor-photo'),bubble=document.getElementById('pastor-bubble'),dotsBox=document.getElementById('pastor-dots');
+if(!photo||!bubble||!dotsBox)return;
+const root=document.documentElement,fig=photo.closest('.pastor-feature'),close=bubble.querySelector('.pb-close'),dots=[...dotsBox.children];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const SHOW_MS=20000,M=10,GAP=52,FIX_PAD=28,FIX_MIN=220,FIX_MAX=270;
+let mode='',open=false,timer=0,hoverTimer=0,startY=0,quietUntil=0,viaHover=false,hovering=false,needLeave=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-// chaîne de petites bulles : part du bas de la grande bulle et s'arrête juste au-dessus de la tête du pasteur
-function update(){
- const cr=box.getBoundingClientRect(),fr=fig.getBoundingClientRect();
- const bw=bubble.offsetWidth,bx=bubble.offsetLeft,by=bubble.offsetTop+bubble.offsetHeight;
- const hx=fr.left-cr.left+fr.width*.44,hy=fr.top-cr.top+fr.height*.03;
- const ax=clamp(hx,bx+46,bx+bw-46),ay=by-3,ex=hx,ey=hy-6;
- const sizes=innerWidth<=800?[16,12,9,6]:[20,15,11,8];
+const vw=()=>document.documentElement.clientWidth;
+const headerBottom=()=>{const h=document.querySelector('.header');return h?Math.max(0,Math.round(h.getBoundingClientRect().bottom)):0};
+// chaîne de petites bulles, en coordonnées de page (elle suit la photo quand la page défile)
+function chainTo(ax,ay,ex,ey,sizes,staggered){
  dots.forEach((d,i)=>{const t=[.10,.34,.58,.80][i],s=sizes[i],x=ax+(ex-ax)*t,y=ay+(ey-ay)*t;
-  d.style.width=d.style.height=s+'px';d.style.left=Math.round(x-s/2)+'px';d.style.top=Math.round(y-s/2)+'px'});
+  d.style.width=d.style.height=s+'px';d.style.left=Math.round(x-s/2+scrollX)+'px';d.style.top=Math.round(y-s/2+scrollY)+'px';
+  d.style.setProperty('--d',staggered?((3-i)*65)+'ms':'0ms')});
 }
-update();addEventListener('load',update);addEventListener('resize',update);
-if(window.ResizeObserver){const ro=new ResizeObserver(update);ro.observe(box);ro.observe(bubble)}
-fig.addEventListener('animationend',update);box.addEventListener('animationend',update);
-setTimeout(update,1500);setTimeout(update,3200);
+const fits=()=>vw()-photo.getBoundingClientRect().right-FIX_PAD-14>=FIX_MIN;
+/* ---------- écran large : petite bulle permanente à droite de la photo ---------- */
+function placeFixed(){
+ const fr=photo.getBoundingClientRect(),free=vw()-fr.right,w=Math.round(clamp(free-FIX_PAD-14,FIX_MIN,FIX_MAX));
+ const gap=clamp(Math.round((free-w)/2),FIX_PAD,64);                       // la bulle est centrée dans la marge libre à droite de la photo
+ bubble.style.maxHeight='';bubble.style.overflowY='';bubble.style.width=w+'px';
+ const left=fr.right+gap,top=fr.top+fr.height*.01,bh=bubble.offsetHeight;
+ bubble.style.left=Math.round(left+scrollX)+'px';bubble.style.top=Math.round(top+scrollY)+'px';
+ const hx=fr.left+fr.width*.44,hy=fr.top+fr.height*.09;
+ chainTo(left+3,clamp(hy,top+24,top+bh-24),hx+fr.width*.19,hy,[17,13,9,6],false);
+}
+/* ---------- écran plus étroit : la bulle s'ouvre au survol / toucher de la photo ---------- */
+function placePopup(allowScroll){
+ bubble.style.maxHeight='';bubble.style.overflowY='';
+ const W=vw(),vh=innerHeight,fr=photo.getBoundingClientRect(),small=matchMedia('(max-width:800px)').matches,limit=headerBottom()+6;
+ const hx=fr.left+fr.width*.44,hy=fr.top+fr.height*.09,spaceL=fr.left+fr.width*.05-M-14,WANT=small?380:330,MIN=250;
+ const side=(!small&&spaceL>=MIN)?'left':'top';
+ const w=Math.round(side==='left'?Math.min(WANT,spaceL):Math.min(WANT,W-2*M));
+ bubble.style.width=w+'px';
+ let bh=bubble.offsetHeight,left,top,d=0;
+ if(side==='top'){
+  left=clamp(hx-w*.72,M,W-w-M);const room=hy-GAP-limit;
+  if(bh>room&&allowScroll)d=Math.max(0,Math.min(bh-room,scrollY,vh-M-(fr.top+fr.height*.55)));
+  if(bh>room+d){bh=Math.max(120,room+d);bubble.style.maxHeight=bh+'px';bubble.style.overflowY='auto'}
+  top=hy-GAP-bh;
+ }else{
+  left=fr.left+fr.width*.05-14-w;
+  const maxH=vh-limit-M;if(bh>maxH){bh=maxH;bubble.style.maxHeight=bh+'px';bubble.style.overflowY='auto'}
+  top=clamp(fr.top+fr.height*.02,limit,vh-M-bh);
+ }
+ bubble.style.left=Math.round(left+scrollX)+'px';bubble.style.top=Math.round(top+scrollY)+'px';
+ let ax,ay,ex,ey;
+ if(side==='top'){ax=clamp(hx,left+28,left+w-28);ay=top+bh;ex=hx;ey=hy-12}
+ else{ax=left+w;ay=clamp(hy,top+28,top+bh-28);ex=hx-fr.width*.17;ey=hy}
+ chainTo(ax,ay,ex,ey,small?[14,10,7,5]:[19,14,10,7],true);
+ if(d&&allowScroll){quietUntil=Date.now()+1200;scrollBy({top:-d,behavior:reduce.matches?'auto':'smooth'});setTimeout(()=>{startY=scrollY},1250)}
+}
+function arm(ms){clearTimeout(timer);timer=setTimeout(()=>{if(hovering)arm(4000);else hide()},ms)}
+function show(byHover){
+ if(mode!=='popup')return;
+ if(open){if(!byHover)viaHover=false;arm(SHOW_MS);return}
+ open=true;viaHover=!!byHover;startY=scrollY;
+ placePopup(true);bubble.classList.add('is-open');dotsBox.classList.add('is-open');fig.classList.add('pb-open');photo.setAttribute('aria-expanded','true');
+ arm(SHOW_MS);
+ addEventListener('scroll',onScroll,{passive:true});document.addEventListener('pointerdown',onOutside,true);
+ document.addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVis);
+}
+function hide(){
+ if(!open)return;open=false;clearTimeout(timer);clearTimeout(hoverTimer);viaHover=false;needLeave=true;closeUi();
+}
+function closeUi(){
+ bubble.classList.remove('is-open');dotsBox.classList.remove('is-open');fig.classList.remove('pb-open');photo.setAttribute('aria-expanded','false');
+ removeEventListener('scroll',onScroll);document.removeEventListener('pointerdown',onOutside,true);
+ document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);
+}
+function onScroll(){if(Date.now()<quietUntil)return;if(Math.abs(scrollY-startY)>70)hide()}
+function onOutside(e){if(!bubble.contains(e.target)&&!photo.contains(e.target))hide()}
+function onKey(e){if(e.key==='Escape'){hide();photo.focus({preventScroll:true})}}
+function onVis(){if(document.hidden)hide()}
+function leave(){hovering=false;if(viaHover){clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{if(!hovering)hide()},1600)}}
+photo.addEventListener('pointerenter',e=>{if(mode!=='popup'||e.pointerType!=='mouse')return;hovering=true;clearTimeout(hoverTimer);if(!needLeave)show(true)});
+photo.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;needLeave=false;if(mode==='popup')leave()});
+bubble.addEventListener('pointerenter',e=>{if(mode!=='popup'||e.pointerType!=='mouse')return;hovering=true;clearTimeout(hoverTimer)});
+bubble.addEventListener('pointerleave',e=>{if(mode!=='popup'||e.pointerType!=='mouse')return;leave()});
+const toggle=()=>{if(mode!=='popup')return;if(open&&!viaHover)hide();else{needLeave=false;show(false)}};
+photo.addEventListener('click',toggle);
+photo.addEventListener('keydown',e=>{if(mode==='popup'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle()}});
+close.addEventListener('click',()=>{hide();photo.focus({preventScroll:true})});
+/* ---------- choix du mode selon la place réellement disponible ---------- */
+function setMode(m){
+ if(m===mode)return;
+ if(mode==='popup'){open=false;clearTimeout(timer);clearTimeout(hoverTimer);closeUi()}
+ mode=m;
+ if(m==='fixed'){
+  root.classList.add('pb-fixed');bubble.classList.add('is-fixed','is-open');dotsBox.classList.add('is-fixed','is-open');
+  ['role','tabindex','aria-expanded','aria-controls','aria-label'].forEach(a=>photo.removeAttribute(a));
+ }else{
+  root.classList.remove('pb-fixed');bubble.classList.remove('is-fixed','is-open');dotsBox.classList.remove('is-fixed','is-open');
+  photo.setAttribute('role','button');photo.tabIndex=0;photo.setAttribute('aria-expanded','false');photo.setAttribute('aria-controls','pastor-bubble');photo.setAttribute('aria-label','Lire le message du pasteur TOKPO Adolphe');
+ }
+}
+function refresh(){setMode(fits()?'fixed':'popup');if(mode==='fixed')placeFixed();else if(open)placePopup(false)}
+refresh();addEventListener('load',refresh);addEventListener('resize',refresh);
+if(window.ResizeObserver){const hero=document.querySelector('.hero');if(hero)new ResizeObserver(refresh).observe(hero)}
+fig.addEventListener('animationend',refresh);setTimeout(refresh,1500);setTimeout(refresh,3200);
 })();
 </script>
 </body></html>
