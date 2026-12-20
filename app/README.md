@@ -192,6 +192,56 @@ l'application peut importer d'un geste).
 | `ordre`                  | int     | Rang dans la liste                           |
 | `active`                 | bool    | `false` = masquée sur le site                |
 
+### Document `chantier/journal` (grand chantier)
+
+Lecture publique ; modification depuis l'onglet *Chantier* de l'application. Un
+**seul document** contient toutes les publications du journal des travaux (champ
+`posts`, 150 au maximum) : le site le lit en une seule requête.
+
+| Champ d'une publication (`posts[]`) | Type   | Description                                        |
+|-------------------------------------|--------|----------------------------------------------------|
+| `id`                                | string | Identifiant unique                                 |
+| `phase`                             | string | `projet`, `fondations`, `structure`, `toiture`, `amenagement` ou `equipement` |
+| `jour`                              | string | Date des nouvelles, `AAAA-MM-JJ`                   |
+| `etat`                              | string | `En cours`, `À venir`, `En pause` ou `Terminée`     |
+| `taux`                              | int    | Avancement 0–100 (facultatif)                      |
+| `titre`, `bilan`                    | string | Titre (105 car. max) et travaux réalisés (1 800)   |
+| `besoins`, `soutien`                | string | Besoins (un par ligne) et modalités de soutien     |
+| `image`, `legende`                  | string | Adresse de la photo (Storage) et sa description    |
+| `ts`                                | int    | Heure de création (départage deux publications du même jour) |
+
+La publication la plus récente de chaque étape donne l'état, le pourcentage et les
+besoins actuels de cette étape ; les précédentes restent dans le journal.
+
+### Collection `departments` (départements)
+
+Lecture publique ; un document par département, identifié par son code :
+`accueil`, `propre`, `francais`, `fon`, `dimanche`, `evangelisation`,
+`communication`. Modification depuis l'onglet *Départements*.
+
+| Champ          | Type   | Description                                                      |
+|----------------|--------|------------------------------------------------------------------|
+| `mission`      | string | Rôle du département (4 à 750 caractères)                         |
+| `responsables` | list   | 12 au plus : `nom`, `role`, `contact` (téléphone ou e-mail), `whatsapp` (bool), `photo` |
+| `agenda`       | list   | 21 au plus : `type`, `jour`, `heure` (`HH:MM`), `frequence`, `lieu` |
+| `updatedAt`    | timestamp | Heure du serveur                                              |
+
+### Collection `departmentRequests` (inscriptions aux départements — privée)
+
+Créée par le site (« M'inscrire dans ce département ») ou ajoutée à la main dans
+l'onglet *Départements → Inscriptions*. **Lisible uniquement par l'administration
+déverrouillée**, comme `churchRequests`.
+
+| Champ                  | Type      | Description                                        |
+|------------------------|-----------|----------------------------------------------------|
+| `dept`                 | string    | Code du département                                |
+| `nom`, `contact`       | string    | Nom et téléphone / e-mail de la personne           |
+| `localite`, `message`  | string    | Église ou localité, mot pour l'équipe (facultatifs) |
+| `jours`                | list      | Jours de disponibilité (facultatif)                |
+| `statut`               | string    | `nouvelle` (« à contacter ») ou `traitee` (« contact pris ») |
+| `source`               | string    | `site` ou `manuel`                                 |
+| `createdAt`            | timestamp | Heure du serveur                                   |
+
 ## Configurer l'administration
 
 L'administration (dans l'app comme sur la console web de secours) a besoin
@@ -355,6 +405,40 @@ Pour une affiche ou un audio, uploadez d'abord le fichier dans *Storage* (un
 dossier `posters/` ou `audio/`), copiez son URL de téléchargement, puis
 collez-la dans le champ `posterUrl`/`audioUrl` du document.
 </details>
+
+## Grand chantier et départements (site ↔ application)
+
+Le site a trois rubriques de plus — **Le chantier**, **Servir** (les sept
+départements) et **Donner** — gérées depuis l'application, **Administration** :
+
+- **Onglet Chantier** : touchez *Publier une mise à jour* (ou une étape) pour
+  annoncer l'avancement : étape, état, pourcentage, ce qui a été fait, besoins,
+  modalités de soutien et une **photo** (prise sur le moment ou choisie dans la
+  galerie ; réduite automatiquement). La publication la plus récente de chaque
+  étape donne son état sur le site. Une publication se modifie ou se retire à
+  tout moment.
+- **Onglet Départements → Équipes** : pour chacun des sept départements, écrivez
+  son rôle, ajoutez ses **responsables** (nom, fonction, photo, numéro de
+  téléphone — avec un bouton **WhatsApp** sur le site si le numéro y est) et ses
+  **horaires** de réunion ou de répétition. *Copier le lien de ce département*
+  donne l'adresse à partager (`…/#servir-fon`).
+- **Onglet Départements → Inscriptions** : les personnes qui s'inscrivent sur le
+  site arrivent ici (pastille sur l'onglet). Actions *Appeler*, *SMS*, *WhatsApp*,
+  *E-mail* ; marquer **« contact pris »** ; supprimer. *Ajouter une inscription*
+  permet de recopier une inscription reçue par SMS ou par téléphone (si l'envoi
+  en ligne échoue, le site propose au visiteur de l'envoyer par SMS).
+- **Donner** : les trois comptes Mobile Money (MTN, Celtiis, Moov Africa) sont
+  écrits dans la page du site, volontairement **non modifiables à distance**
+  (personne ne peut détourner les dons) ; pour les changer, il faut republier le
+  site.
+
+**Mise à jour des règles Firestore (une seule fois)** : ces rubriques utilisent de
+nouvelles règles de sécurité (chantier et départements : lecture publique,
+modification réservée à l'administration déverrouillée ; inscriptions : privées).
+Republiez [`firebase/firestore.rules`](../firebase/firestore.rules) en suivant la
+*Mise en route* ci-dessus **avant** de recevoir des inscriptions — avec les
+anciennes règles, les inscriptions ajoutées dans l'application seraient lisibles
+par tous.
 
 ## Lancer le projet
 

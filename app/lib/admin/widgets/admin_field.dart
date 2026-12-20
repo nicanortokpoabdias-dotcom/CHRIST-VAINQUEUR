@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MaxLengthEnforcement;
 import 'package:intl/intl.dart';
 
 /// Champ texte standard des formulaires d'administration.
@@ -11,6 +12,9 @@ class AdminTextField extends StatelessWidget {
     this.keyboardType,
     this.helperText,
     this.suffixIcon,
+    this.enabled = true,
+    this.maxLength,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final TextEditingController controller;
@@ -19,6 +23,11 @@ class AdminTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final String? helperText;
   final Widget? suffixIcon;
+  final bool enabled;
+
+  /// Nombre maximum de caractères (le compteur n'est pas affiché).
+  final int? maxLength;
+  final TextCapitalization textCapitalization;
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +36,18 @@ class AdminTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         maxLines: maxLines,
+        enabled: enabled,
+        maxLength: maxLength,
+        maxLengthEnforcement: MaxLengthEnforcement.enforced,
+        textCapitalization: textCapitalization,
         keyboardType: keyboardType,
-        decoration: InputDecoration(labelText: label, helperText: helperText, helperMaxLines: 4, suffixIcon: suffixIcon),
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: helperText,
+          helperMaxLines: 4,
+          suffixIcon: suffixIcon,
+          counterText: '',
+        ),
       ),
     );
   }

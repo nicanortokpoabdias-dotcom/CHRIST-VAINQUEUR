@@ -8,9 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/audio_message.dart';
+import '../models/chantier.dart';
 import '../models/church.dart';
 import '../models/church_request.dart';
 import '../models/daily_verse.dart';
+import '../models/department.dart';
+import '../models/department_request.dart';
 import '../models/news_article.dart';
 import '../models/prayer_event.dart';
 import '../models/video_item.dart';
@@ -195,7 +198,13 @@ class FirestoreService {
   /// boîte est verrouillée ; se rétablit seul (nouvel essai toutes les 8 s)
   /// après le déverrouillage. L'écoute Firestore est arrêtée dès que plus
   /// personne n'observe ce flux.
-  Stream<int> watchNewRequestCount() {
+  Stream<int> watchNewRequestCount() => _watchNewCount('churchRequests', ChurchRequest.statutNouvelle);
+
+  /// Nombre de nouvelles inscriptions aux départements (pastille de l'onglet).
+  Stream<int> watchNewDepartmentRequestCount() =>
+      _watchNewCount(departmentRequestsCollection, DepartmentRequest.statutNouvelle);
+
+  Stream<int> _watchNewCount(String collection, String newStatus) {
     late final StreamController<int> controller;
     StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? subscription;
     Timer? retryTimer;
@@ -212,13 +221,13 @@ class FirestoreService {
         await _ensureSignedIn();
         if (cancelled) return;
         subscription = FirebaseFirestore.instance
-            .collection('churchRequests')
-            .where('statut', isEqualTo: ChurchRequest.statutNouvelle)
+            .collection(collection)
+            .where('statut', isEqualTo: newStatus)
             .snapshots()
             .listen(
           (snap) => controller.add(snap.size),
           onError: (Object error) {
-            debugPrint('Boîte de réception verrouillée ou indisponible: $error');
+            debugPrint('Boîte « $collection » verrouillée ou indisponible: $error');
             subscription?.cancel();
             subscription = null;
             controller.add(0);
@@ -227,7 +236,7 @@ class FirestoreService {
           cancelOnError: true,
         );
       } catch (error) {
-        debugPrint('Compteur de demandes indisponible: $error');
+        debugPrint('Compteur « $collection » indisponible: $error');
         controller.add(0);
         retryLater();
       }
@@ -346,5 +355,117 @@ class FirestoreService {
       await batch.commit();
     }
     return items.length;
+  }
+
+  // ---------------------------------------------------------------------
+  // Grand chantier (document `chantier/journal`) : lecture publique (le site
+  // l'affiche), écriture réservée à l'administration déverrouillée.
+  // ---------------------------------------------------------------------
+
+  DocumentReference<Map<String, dynamic>> get _journalRef =>
+      FirebaseFirestore.instance.collection(chantierCollection).doc(chantierJournalDoc);
+
+  /// Publications du journal des travaux, de la plus récente à la plus ancienne.
+  Stream<List<ChantierPost>> watchChantier() async* {
+    await _waitForFirebase();
+    yield* _journalRef.snapshots().map((snap) => ChantierPost.listFromDocument(snap.data()));
+  }
+
+  /// Ajoute une publication, ou remplace celle qui porte le même identifiant.
+  /// Retourne l'ancienne version (pour supprimer son ancienne photo), ou null.
+  Future<ChantierPost?> saveChantierPost(ChantierPost post) async {
+    await _ensureSignedIn();
+    return FirebaseFirestore.instance.runTransaction<ChantierPost?>((transaction) async {
+      final snap = await transaction.get(_journalRef);
+      final others = <ChantierPost>[];
+      ChantierPost? previous;
+      for (final existing in ChantierPost.listFromDocument(snap.data())) {
+        if (existing.id == post.id) {
+          previous = existing;
+        } else {
+          others.add(existing);
+        }
+      }
+      if (previous == null && others.length >= maxChantierPosts) {
+        throw StateError('Le journal contient déjà $maxChantierPosts publications : supprimez les plus anciennes.');
+      }
+      final sorted = ChantierPost.sortNewestFirst([...others, post]);
+      transaction.set(_journalRef, {
+        'posts': [for (final item in sorted) item.toMap()],
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      return previous;
+    });
+  }
+
+  /// Retire une publication du journal. Retourne la publication retirée (pour
+  /// supprimer sa photo), ou null si elle n'existait plus.
+  Future<ChantierPost?> deleteChantierPost(String id) async {
+    await _ensureSignedIn();
+    return FirebaseFirestore.instance.runTransaction<ChantierPost?>((transaction) async {
+      final snap = await transaction.get(_journalRef);
+      final posts = ChantierPost.listFromDocument(snap.data());
+      final removed = posts.where((p) => p.id == id).firstOrNull;
+      if (removed == null) return null;
+      transaction.set(_journalRef, {
+        'posts': [for (final item in posts.where((p) => p.id != id)) item.toMap()],
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      return removed;
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Départements (collection `departments`, un document par département :
+  // rôle, responsables, horaires) : lecture publique, écriture réservée à
+  // l'administration déverrouillée. Les inscriptions (`departmentRequests`)
+  // sont privées, comme les demandes d'église.
+  // ---------------------------------------------------------------------
+
+  /// Fiches enregistrées, par code de département (les départements sans fiche
+  /// enregistrée n'y figurent pas : l'écran utilise alors [Department.initial]).
+  Stream<Map<String, Department>> watchDepartments() async* {
+    await _waitForFirebase();
+    yield* FirebaseFirestore.instance
+        .collection(departmentsCollection)
+        .snapshots()
+        .map((snap) => {for (final doc in snap.docs) doc.id: Department.fromMap(doc.id, doc.data())});
+  }
+
+  Future<void> saveDepartment(Department department) async {
+    await _ensureSignedIn();
+    await FirebaseFirestore.instance.collection(departmentsCollection).doc(department.code).set({
+      ...department.toMap(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Inscriptions reçues, les plus récentes d'abord. Si l'administration est
+  /// verrouillée sur cet appareil, le flux se termine par `permission-denied`.
+  Stream<List<DepartmentRequest>> watchDepartmentRequests() async* {
+    await _waitForFirebase();
+    await _ensureSignedIn();
+    yield* FirebaseFirestore.instance
+        .collection(departmentRequestsCollection)
+        .orderBy('createdAt', descending: true)
+        .limit(300)
+        .snapshots()
+        .map((snap) => snap.docs.map(DepartmentRequest.fromFirestore).toList());
+  }
+
+  Future<void> setDepartmentRequestHandled(String id, {required bool handled}) {
+    return FirebaseFirestore.instance.collection(departmentRequestsCollection).doc(id).update({
+      'statut': handled ? DepartmentRequest.statutTraitee : DepartmentRequest.statutNouvelle,
+    });
+  }
+
+  Future<void> deleteDepartmentRequest(String id) {
+    return FirebaseFirestore.instance.collection(departmentRequestsCollection).doc(id).delete();
+  }
+
+  /// Ajoute une inscription saisie à la main (SMS ou appel reçu). Réservé à
+  /// l'administration déverrouillée.
+  Future<void> addManualDepartmentRequest(DepartmentRequest request) {
+    return FirebaseFirestore.instance.collection(departmentRequestsCollection).add(request.toNewDocument());
   }
 }

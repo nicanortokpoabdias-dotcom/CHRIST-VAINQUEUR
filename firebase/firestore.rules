@@ -16,6 +16,13 @@
 //    secret peuvent les LIRE, les marquer « traitées » ou les supprimer ;
 //  - churches (annuaire des églises) : lecture publique (le site l'affiche),
 //    modification réservée aux téléphones qui ont saisi le code ;
+//  - chantier (journal du grand chantier) et departments (fiches des départements :
+//    rôle, responsables, horaires) : lecture publique (le site les affiche),
+//    modification réservée aux téléphones qui ont saisi le code ;
+//  - departmentRequests (inscriptions aux départements) : comme churchRequests,
+//    le site peut en CRÉER (formulaire strictement contrôlé), mais seuls les
+//    téléphones qui ont saisi le code peuvent les LIRE, les marquer « contact
+//    pris » ou les supprimer ;
 //  - adminSessions : un téléphone y crée sa session en saisissant le code.
 //    Changer le code ci-dessous verrouille aussitôt tous les téléphones.
 
@@ -132,13 +139,93 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- Grand chantier : journal des travaux ------------------------------
+    // Un seul document, chantier/journal, qui contient toutes les publications
+    // (champ « posts ») : le site le lit en une seule requête.
+    function validJournal() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['posts', 'updatedAt'])
+        && d.keys().hasAll(['posts', 'updatedAt'])
+        && d.posts is list && d.posts.size() <= 150
+        && d.updatedAt == request.time;
+    }
+
+    match /chantier/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && docId == 'journal' && validJournal();
+      allow delete: if isAdmin();
+    }
+
+    // ---- Départements : rôle, responsables et horaires de chaque équipe -----
+    function isDepartment(code) {
+      return code in ['accueil', 'propre', 'francais', 'fon', 'dimanche', 'evangelisation', 'communication'];
+    }
+
+    function validDepartment(code) {
+      let d = request.resource.data;
+      return isDepartment(code)
+        && d.keys().hasOnly(['mission', 'responsables', 'agenda', 'updatedAt'])
+        && d.keys().hasAll(['mission', 'responsables', 'agenda', 'updatedAt'])
+        && d.mission is string && d.mission.size() >= 4 && d.mission.size() <= 750
+        && d.responsables is list && d.responsables.size() <= 12
+        && d.agenda is list && d.agenda.size() <= 21
+        && d.updatedAt == request.time;
+    }
+
+    match /departments/{code} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validDepartment(code);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Inscriptions aux départements (« Rejoindre une équipe ») -----------
+    function weekDay(list) {
+      return list.hasOnly(['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']);
+    }
+
+    // Champs communs aux inscriptions du site et à celles ajoutées à la main.
+    function validDeptRequestFields() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['dept', 'deptName', 'nom', 'contact', 'localite', 'jours', 'message',
+            'accord', 'statut', 'source', 'createdAt'])
+        && d.keys().hasAll(['dept', 'nom', 'contact', 'accord', 'statut', 'source', 'createdAt'])
+        && d.statut == 'nouvelle' && d.accord == true
+        && d.createdAt == request.time
+        && d.dept is string && isDepartment(d.dept)
+        && d.nom is string && d.nom.size() >= 2 && d.nom.size() <= 95
+        && d.contact is string && d.contact.size() >= 3 && d.contact.size() <= 150
+        && textOk(d, 'deptName', 60) && textOk(d, 'localite', 120) && textOk(d, 'message', 600)
+        && (!('jours' in d) || (d.jours is list && d.jours.size() <= 7 && weekDay(d.jours)));
+    }
+
+    function validSiteDeptRequest(requestId) {
+      return requestId.matches('[A-Za-z0-9-]{16,64}')
+        && validDeptRequestFields()
+        && request.resource.data.source == 'site';
+    }
+
+    function validManualDeptRequest() {
+      return validDeptRequestFields() && request.resource.data.source == 'manuel';
+    }
+
+    match /departmentRequests/{requestId} {
+      allow read: if isAdmin();
+      allow create: if validSiteDeptRequest(requestId) || (isAdmin() && validManualDeptRequest());
+      // Seul le statut peut changer (nouvelle ↔ traitée = « contact pris »).
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut'])
+        && request.resource.data.statut in ['nouvelle', 'traitee'];
+      allow delete: if isAdmin();
+    }
+
     // ---- Tout le reste (actualités, programme, prières, vidéos, verset…) ----
     // Comme avant : lecture publique, écriture par l'administration connectée.
-    // Les trois collections ci-dessus sont exclues ici : elles ont leurs règles.
+    // Les collections ci-dessus sont exclues ici : elles ont leurs propres règles.
     match /{col}/{document=**} {
-      allow read: if col != 'churchRequests' && col != 'adminSessions';
+      allow read: if col != 'churchRequests' && col != 'adminSessions' && col != 'departmentRequests';
       allow write: if request.auth != null
-        && col != 'churchRequests' && col != 'adminSessions' && col != 'churches';
+        && col != 'churchRequests' && col != 'adminSessions' && col != 'churches'
+        && col != 'chantier' && col != 'departments' && col != 'departmentRequests';
     }
   }
 }

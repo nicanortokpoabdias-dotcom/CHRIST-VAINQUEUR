@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'church.dart';
+import 'contact_info.dart';
 
 /// Demande « Je veux une église dans ma localité » envoyée depuis le site web
 /// (collection Firestore `churchRequests`). Seule l'administration de
@@ -175,8 +176,6 @@ class ChurchRequest {
   /// « Bohicon · Zou »
   String get localite => [ville, departement].where((p) => p.isNotEmpty).join(' · ');
 
-  bool get contactIsEmail => contact.contains('@');
-
   /// Résumé du lieu proposé : « Lieu repéré · Terrain · 30 à 100 personnes ».
   String get proposition {
     final people = capacite.isEmpty
@@ -188,53 +187,21 @@ class ChurchRequest {
   /// « Oui : Prière, Matériel » / « Non » / « À discuter ».
   String get soutienResume => aide.isEmpty ? soutien : '$soutien : $aide';
 
-  /// Numéro au format international (+229…), ou null si le contact est un e-mail
-  /// ou ne ressemble pas à un numéro. Depuis la réforme de la numérotation du
-  /// Bénin, les numéros ont 10 chiffres et commencent par 01 (ex. +229 01 97
-  /// 12 34 56) : les anciens numéros à 8 chiffres reçoivent ce 01.
-  String? get phoneInternational {
-    if (contactIsEmail) return null;
-    final raw = contact.trim();
-    var digits = raw.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 7) return null;
-    var international = raw.startsWith('+');
-    if (digits.startsWith('00')) {
-      digits = digits.substring(2);
-      international = true;
-    }
-    if (!international) {
-      if (digits.length == 8) return '+22901$digits';
-      if (digits.length == 10 && digits.startsWith('01')) return '+229$digits';
-      if (digits.startsWith('229') && (digits.length == 11 || digits.length == 13)) {
-        international = true;
-      } else {
-        return digits; // autre numéro : tel quel
-      }
-    }
-    if (digits.startsWith('229') && digits.length == 11) return '+22901${digits.substring(3)}';
-    return '+$digits';
-  }
+  ContactInfo get contactInfo => ContactInfo(contact);
 
-  Uri? get callUri => phoneInternational == null ? null : Uri(scheme: 'tel', path: phoneInternational);
+  bool get contactIsEmail => contactInfo.isEmail;
 
-  Uri? get smsUri => phoneInternational == null ? null : Uri(scheme: 'sms', path: phoneInternational);
+  /// Numéro au format international (+229…), ou null (voir [ContactInfo]).
+  String? get phoneInternational => contactInfo.phoneInternational;
 
-  /// Lien « mailto: » : l'objet est encodé avec %20 (et non « + », que certaines
-  /// messageries afficheraient tel quel).
-  Uri? get emailUri => contactIsEmail
-      ? Uri(
-          scheme: 'mailto',
-          path: contact,
-          query: 'subject=${Uri.encodeComponent('Votre demande d’église Christ Vainqueur')}',
-        )
-      : null;
+  Uri? get callUri => contactInfo.callUri;
+
+  Uri? get smsUri => contactInfo.smsUri;
+
+  Uri? get emailUri => contactInfo.emailUri(subject: 'Votre demande d’église Christ Vainqueur');
 
   /// Lien WhatsApp (uniquement pour un numéro au format international).
-  Uri? get whatsappUri {
-    final phone = phoneInternational;
-    if (phone == null || !phone.startsWith('+')) return null;
-    return Uri.https('wa.me', '/${phone.substring(1)}');
-  }
+  Uri? get whatsappUri => contactInfo.whatsappUri;
 
   Uri? get mapUri {
     if (latitude == null || longitude == null) return null;

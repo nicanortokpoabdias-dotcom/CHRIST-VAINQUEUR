@@ -3,7 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/firestore_service.dart';
 import 'audio_admin_screen.dart';
+import 'chantier_admin_screen.dart';
 import 'churches_admin_screen.dart';
+import 'departments_admin_screen.dart';
 import 'events_admin_screen.dart';
 import 'news_admin_screen.dart';
 import 'requests_admin_screen.dart';
@@ -18,8 +20,9 @@ class AdminHomeScreen extends StatefulWidget {
 }
 
 class _AdminHomeScreenState extends State<AdminHomeScreen> {
-  // Un seul abonnement : le nombre de nouvelles demandes (pastille de l'onglet).
+  // Un abonnement par pastille : nouvelles demandes d'église et nouvelles inscriptions aux départements.
   final Stream<int> _newRequests = FirestoreService.instance.watchNewRequestCount();
+  final Stream<int> _newMembers = FirestoreService.instance.watchNewDepartmentRequestCount();
 
   Future<void> _lock(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
@@ -32,7 +35,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 7,
+      length: 9,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Administration'),
@@ -60,6 +63,21 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 ),
                 text: 'Demandes',
               ),
+              Tab(
+                icon: StreamBuilder<int>(
+                  stream: _newMembers,
+                  builder: (context, snapshot) {
+                    final count = snapshot.data ?? 0;
+                    return Badge(
+                      isLabelVisible: count > 0,
+                      label: Text(count > 99 ? '99+' : '$count'),
+                      child: const Icon(Icons.groups_outlined),
+                    );
+                  },
+                ),
+                text: 'Départements',
+              ),
+              const Tab(icon: Icon(Icons.construction_outlined), text: 'Chantier'),
               const Tab(icon: Icon(Icons.newspaper_outlined), text: 'Actualités'),
               const Tab(icon: Icon(Icons.calendar_month_outlined), text: 'Programme'),
               const Tab(icon: Icon(Icons.headphones_outlined), text: 'Prières'),
@@ -72,6 +90,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         body: const TabBarView(
           children: [
             RequestsAdminScreen(),
+            DepartmentsAdminScreen(),
+            ChantierAdminScreen(),
             NewsAdminScreen(),
             EventsAdminScreen(),
             AudioAdminScreen(),
